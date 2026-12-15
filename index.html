@@ -204,6 +204,25 @@ const go=h('button',{type:'button',class:'pri',onclick:()=>{co=null;build()}},r?
 const x=h('button',{type:'button',onclick:close},'Close');
 const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'vt'},h('h2',{id:'vt'},r?'Want to plan a local '+dist+r[2]+'?':'Find a '+t[2]+' near you'),h('p',{},r?'Find '+dist+r[1]+' routes near any town, postcode or your current location, or draw your own on a map.':'Search within 5 miles of any town, postcode or your current location. Booking is done on the venue’s own site.'),h('label',{for:'vl'},'Where to search'),inp,h('div',{class:'acts'},go,geo),msg,acts,h('div',{class:'acts'},x));
 const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);inp.onkeydown=e=>{if(e.key==='Enter'){co=null;build()}};if(S.loc)build();inp.focus()}
+// "Spontaneous night away": pick a kind of trip, then search ideas and places to stay
+const AWAY=v=>/night away/i.test(v||'');
+const TRIPS=[['City break','city breaks within 2 hours of','last minute city break hotel deals from',''],['Countryside','countryside escapes near','last minute cottages and B&Bs near','cottages and B&Bs'],['Seaside','seaside towns near','last minute seaside hotels near','seaside hotels'],['Spa','spa breaks near','last minute spa hotel deals near','spa hotels'],['Camping or glamping','glamping near','last minute glamping near','campsites and glamping']];
+function awayPop(){const prev=document.activeElement;let co=null,kind=0;
+const close=()=>{ov.remove();document.removeEventListener('keydown',key);if(prev&&prev.focus)try{prev.focus()}catch(e){}};
+const key=e=>{if(e.key==='Escape')close()};
+const inp=h('input',{type:'text',id:'al',value:S.loc,placeholder:'Town or postcode, e.g. Leeds or LS1 4AP','aria-label':'Where you’re starting from'}),msg=h('p',{role:'status'},''),acts=h('div',{class:'acts'});
+const lk=(href,txt)=>h('a',{class:'pri',href,target:'_blank',rel:'noopener noreferrer'},txt);
+const build=()=>{const pl=(inp.value||'').trim();S.loc=pl;save();acts.replaceChildren();
+if(!pl&&!co){msg.textContent='Pick an idea, then enter where you’re starting from or use your location.';return}
+const t=TRIPS[kind],from=co?'me':pl,g=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+msg.textContent='Opens in a new tab. Check prices and cancellation terms before you book.';
+acts.append(lk(g(t[1]+' '+from),'Get ideas'),lk(g(t[2]+' '+from+' tonight'),'Places to stay tonight'));
+if(t[3]){const q=encodeURIComponent(t[3]+(co?'':' near '+pl));acts.append(lk(co?'https://www.google.com/maps/search/'+q+'/@'+co[0]+','+co[1]+',10z':'https://www.google.com/maps/search/'+q,'See on map'))}};
+const bt=TRIPS.map((t,k)=>h('button',{type:'button','aria-pressed':k===kind?'true':'false',class:k===kind?'pri':'',onclick:()=>{kind=k;bt.forEach((b,i)=>{b.className=i===k?'pri':'';b.setAttribute('aria-pressed',i===k?'true':'false')});build()}},t[0]));
+const geo=h('button',{type:'button',onclick:()=>{if(!navigator.geolocation){msg.textContent='Your browser can’t share a location here. Type a town or postcode instead.';return}msg.textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>{co=[p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)];inp.value='';build()},()=>{msg.textContent='Couldn’t get your location. Type a town or postcode instead.'},{timeout:8000})}},'Use my location');
+const go=h('button',{type:'button',class:'pri',onclick:()=>{co=null;build()}},'Show me options');
+const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'at'},h('h2',{id:'at'},'A night away: what are you thinking?'),h('p',{},'Pick the kind of trip you fancy and where you’re setting off from. Booking is done on the sites themselves.'),h('div',{class:'acts',role:'group','aria-label':'Kind of trip'},bt),h('label',{for:'al'},'Setting off from'),inp,h('div',{class:'acts'},go,geo),msg,acts,h('div',{class:'acts'},h('button',{type:'button',onclick:close},'Close')));
+const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);inp.onkeydown=e=>{if(e.key==='Enter'){co=null;build()}};if(S.loc)build();bt[0].focus()}
 function homeWo(){const prev=document.activeElement;let mins=20;
 const close=()=>{ov.remove();document.removeEventListener('keydown',key);if(prev&&prev.focus)try{prev.focus()}catch(e){}};
 const key=e=>{if(e.key==='Escape')close()};
@@ -222,8 +241,8 @@ const sb=on?h('span',{class:'star on','role':'img','aria-label':'Streak task',ti
 const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n),sb);
 let ctl=null;
 if(fl){const o=[...(S.pools[s.p]||[])];if(st.v&&!o.includes(st.v))o.unshift(st.v);
-const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();if(NEAR(st.v))venue(st.v);else if(st.v==='Short home workout')homeWo()}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
-ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
+const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();if(NEAR(st.v))venue(st.v);else if(AWAY(st.v))awayPop();else if(st.v==='Short home workout')homeWo()}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
+ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,AWAY(st.v)?h('button',{type:'button',onclick:awayPop},'Plan it'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
 return h('div',{class:'slot '+(fl?(PPL.includes(st.v)?'ppl':'flex'):'fix')+(st.x?' done':'')},top,ctl)}
 function render(){
 renderStk();wm();
