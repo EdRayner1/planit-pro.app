@@ -143,12 +143,38 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 @media (max-width:900px){.yw{grid-template-columns:1fr}.yw .cal,.dp{grid-column:1;grid-row:auto}.dp{position:static;max-height:none}}
 .nudge{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tt);color:var(--ti);border-radius:14px;padding:12px 16px;margin:0 0 16px;max-width:640px}
 .nudge b{display:block}
+.nb{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);text-decoration:none;white-space:nowrap}
+.nb:hover{border-color:var(--ac)}
+.auth{max-width:420px;margin:8px auto 0;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;gap:18px}
+.auth h1{font-size:28px}
+.auth .sub{margin:4px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:36px;border-radius:8px}
+.seg button[aria-pressed="true"]{background:var(--sf);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.auth form{display:flex;flex-direction:column;gap:14px}
+.auth input[type=email],.auth input[type=password],.auth input[type=text]{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--sf);width:100%;box-sizing:border-box}
+.pwr{display:flex;justify-content:space-between;align-items:baseline}
+.pw{position:relative}
+.pw input{padding-right:64px!important}
+.pw button{position:absolute;right:4px;top:4px;min-height:36px;border:0;background:none;font-size:14px;color:var(--ac);font-weight:500}
+.or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px}
+.or::before,.or::after{content:'';flex:1;border-top:1px solid var(--ln)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-weight:500}
+.gbtn svg{width:18px;height:18px}
+.lb{border:0;background:none;color:var(--ac);padding:0;min-height:0;font-size:14px;font-weight:500;text-decoration:underline}
+.auth .err{color:var(--ci);font-size:14px;font-weight:500}
+.auth .err:empty{display:none}
+.auth .msg{background:var(--tt);color:var(--ti);border-radius:10px;padding:10px 12px;font-size:14px}
+.auth .pri{min-height:44px}
+.auth .hint{font-size:13px;color:var(--mu)}
+.auth .ft{text-align:center;color:var(--mu);font-size:14px;margin:0}
+.auth .ft a{color:var(--ac);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.fl.on{animation:fw 1.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes fw{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}}
 </style>
 </head>
 <body>
 <main>
-<nav class="nv"><div class="brand">Planit Pro</div><div class="nr"><a href="#week" id="bk" class="pri" hidden>←&nbsp;<span class="bl">My&nbsp;</span>week</a><button type="button" id="mb" aria-expanded="false" aria-controls="mn">Menu</button></div><div id="mn" hidden></div></nav>
+<nav class="nv"><div class="brand">Planit Pro</div><div class="nr"><a href="#week" id="bk" class="pri" hidden>←&nbsp;<span class="bl">My&nbsp;</span>week</a><a href="#signin" id="si" class="nb">Sign in</a><button type="button" id="mb" aria-expanded="false" aria-controls="mn">Menu</button></div><div id="mn" hidden></div></nav>
 <div id="v-week">
 <div class="bar">
 <div><h1>My week</h1><p>Fixed points stay put. Open slots draw from your own lists, so no two weeks have to look the same.</p></div>
@@ -293,14 +319,38 @@ const{n,st}=streak(),nt=nudgeFor(),any=NMS.some(x=>S.stars[x]),t=new Date(),late
 const ic=h('span',{class:'fl'+(st==='done'?' on':''),'aria-hidden':'true'});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2C12 6 7 8 7 14a5 5 0 0 0 10 0c0-2.5-1-4-2-5.5-.5 1.5-1.5 2-2.5 2C13.5 8 13 5 12 2z" fill="#F26B38"/><path d="M12 12c-1.5 1.8-2.5 2.8-2.5 4.3a2.5 2.5 0 0 0 5 0c0-1.5-1-2.5-2.5-4.3z" fill="#FFC857"/></svg>';
 const msg=!any?'Choose the tasks you want a streak for':st==='done'?'Starred tasks done. See you tomorrow!':st==='rest'?'Rest day: your streak is safe':n?'Finish today’s starred tasks to keep it going':'Tick off today’s starred tasks to start one';
 e.replaceChildren(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:''))))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'A few minutes to look back on your week: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null)}
-const V=[['week','My week'],['year','Year calendar'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing']];
+const V=[['week','My week'],['year','Year calendar'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
-function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));$('bk').hidden=cur==='week';$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));$('bk').hidden=cur==='week';$('si').hidden=cur==='signin';$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD)closeDay()});
-function other(){const f={year:vYear,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
+// ---------- sign in (design only: accounts will use Firebase later) ----------
+let AM='in';
+const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function vSignin(){const up=AM==='up';
+const err=h('div',{class:'err',role:'alert'}),st=h('div',{'aria-live':'polite'});
+const mode=m=>{AM=m;other();const e=$(m==='up'?'an':'ae');if(e)e.focus()};
+const fld=(id,lab,inp)=>h('div',{class:'f'},h('label',{for:id},lab),inp);
+const pw=h('input',{type:'password',id:'ap',autocomplete:up?'new-password':'current-password'});
+const show=h('button',{type:'button','aria-pressed':'false','aria-label':'Show password',onclick:()=>{const s=pw.type==='password';pw.type=s?'text':'password';show.textContent=s?'Hide':'Show';show.setAttribute('aria-pressed',s?'true':'false')}},'Show');
+const soon=t=>{err.textContent='';st.replaceChildren(h('div',{class:'msg'},t+' Accounts are coming soon. Until then, your planner saves on this device.'))};
+const submit=e=>{e.preventDefault();st.replaceChildren();const em=$('ae').value.trim(),p=pw.value,n=up?$('an').value.trim():'';
+if(up&&!n){err.textContent='Enter your name.';return}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent='Enter a valid email address.';return}
+if(!p){err.textContent='Enter your password.';return}
+if(up&&p.length<8){err.textContent='Use at least 8 characters for your password.';return}
+pw.value='';soon(up?'Thanks, '+n+'!':'Thanks!')};
+const g=h('button',{type:'button',class:'gbtn',onclick:()=>soon('Google sign-in isn’t switched on yet.')},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
+const seg=h('div',{class:'seg',role:'group','aria-label':'Sign in or create an account'},h('button',{type:'button','aria-pressed':up?'false':'true',onclick:()=>mode('in')},'Sign in'),h('button',{type:'button','aria-pressed':up?'true':'false',onclick:()=>mode('up')},'Create account'));
+const form=h('form',{novalidate:true,onsubmit:submit},
+up?fld('an','Your name',h('input',{type:'text',id:'an',autocomplete:'name',maxlength:60})):null,
+fld('ae','Email',h('input',{type:'email',id:'ae',autocomplete:'email',maxlength:120})),
+h('div',{class:'f'},h('div',{class:'pwr'},h('label',{for:'ap'},'Password'),up?null:h('button',{type:'button',class:'lb',onclick:()=>soon('Password reset isn’t switched on yet.')},'Forgot password?')),h('div',{class:'pw'},pw,show),up?h('span',{class:'hint'},'At least 8 characters'):null),
+err,h('button',{type:'submit',class:'pri'},up?'Create account':'Sign in'));
+return h('div',{class:'auth'},h('div',{},h('h1',{},up?'Create your account':'Welcome back'),h('p',{class:'sub'},up?'Save your plan and pick it up on any device.':'Sign in to sync your plan across your devices.')),seg,g,h('div',{class:'or'},'or'),form,st,h('p',{class:'ft'},'Just looking? ',h('a',{href:'#week'},'Continue without an account')))}
+function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={year:vYear,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const sl=(id,l,o)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id},o.map(x=>h('option',{value:x},x))));
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
