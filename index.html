@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planit Pro</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f5f7fb; color: #1d2433; }
+  header { background: #2f6fed; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+  header h1 { font-size: 20px; margin: 0; }
+  nav button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 6px 12px; margin-left: 6px; cursor: pointer; }
+  nav button.active { background: #fff; color: #2f6fed; }
+  main { max-width: 900px; margin: 16px auto; padding: 0 12px 40px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type=text], input[type=number], select, textarea { padding: 8px; border: 1px solid #c9d1e0; border-radius: 6px; font: inherit; }
+  textarea { width: 100%; min-height: 90px; }
+  button.primary { background: #2f6fed; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  button.ghost { background: #eef2fa; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+  button:disabled, input:disabled, select:disabled { opacity: .5; cursor: not-allowed; }
+  button.danger { background: #fdecec; color: #b42318; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  .day h3 { margin: 12px 0 6px; font-size: 16px; }
+  .block { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f0f4ff; margin-bottom: 6px; }
+  .block.done { opacity: .55; text-decoration: line-through; }
+  .block .time { font-variant-numeric: tabular-nums; color: #51607a; min-width: 105px; }
+  .block .name { flex: 1; }
+  .tag { font-size: 12px; background: #fff; border: 1px solid #c9d1e0; border-radius: 999px; padding: 2px 8px; color: #51607a; }
+  .muted { color: #7a8599; font-size: 14px; }
+  .streak { font-size: 18px; font-weight: 600; }
+  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .month h4 { margin: 0 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: 12px; text-align: center; }
+  .grid div { padding: 4px 0; border-radius: 4px; }
+  .grid .h { color: #7a8599; font-weight: 600; }
+  .grid .has { background: #cfe0ff; }
+  .grid .full { background: #7fd49a; }
+  .grid .today { outline: 2px solid #2f6fed; }
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .tier h3 { margin: 0 0 6px; }
+  .price { font-size: 24px; font-weight: 700; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Planit Pro</h1>
+  <nav>
+    <button data-view="week" class="active">My week</button>
+    <button data-view="items">Items</button>
+    <button data-view="year">Year</button>
+    <button data-view="pricing">Pricing</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+const KEY = 'planitpro-v1';
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const weekOf = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+const today = () => iso(new Date());
+const fmt = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = ['Goal', 'Task', 'Hobby', 'Responsibility', 'Time with others'];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const FREE_LIMIT = 10;
+
+// ---------- state ----------
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+const state = {
+  items: saved.items || [],
+  weeks: saved.weeks || {},
+  settings: Object.assign({ start: 7, end: 22 }, saved.settings)
+};
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+let view = 'week';
+let selectedWeek = weekOf(today());
+let selectedYear = new Date().getFullYear();
+
+// ---------- schedule helpers ----------
+function dayBlocks(dateStr) {
+  const wk = weekOf(dateStr);
+  const w = state.weeks[wk];
+  if (!w) return [];
+  const idx = Math.round((parse(dateStr) - parse(wk)) / 86400000);
+  return w.days[idx] || [];
+}
+
+// Spreads each item across the 7 days, in 60-minute sessions, rotating order each day for variety
+function generate() {
+  const items = state.items.filter(i => Number(i.minutes) > 0);
+  const days = Array.from({ length: 7 }, () => []);
+  const remaining = items.map(i => Number(i.minutes));
+  const cap = (state.settings.end - state.settings.start) * 60;
+  const used = Array(7).fill(0);
+  let progress = true;
+  while (progress && items.length) {
+    progress = false;
+    for (let d = 0; d < 7; d++) {
+      for (let j = 0; j < items.length; j++) {
+        const k = (j + d) % items.length;
+        const s = Math.min(remaining[k], 60);
+        if (remaining[k] <= 0 || used[d] + s > cap || days[d].some(b => b.id === items[k].id)) continue;
+        days[d].push({ id: items[k].id, name: items[k].name, cat: items[k].category, min: s, star: !!items[k].star, done: false });
+        used[d] += s + 10;
+        remaining[k] -= s;
+        progress = true;
+        break;
+      }
+    }
+  }
+  // Carry over ticks: a block stays done if the same item is still scheduled on the same day
+  const old = state.weeks[selectedWeek] || {};
+  let lost = 0;
+  (old.days || []).forEach((blocks, d) => blocks.forEach(ob => {
+    if (!ob.done) return;
+    const nb = days[d].find(b => b.id === ob.id);
+    if (nb) nb.done = true; else lost++;
+  }));
+  if (lost && !confirm(`${lost} ticked block${lost === 1 ? '' : 's'} won't be in the new schedule, so ${lost === 1 ? 'that tick' : 'those ticks'} will be lost. Regenerate anyway?`)) return;
+  state.weeks[selectedWeek] = { days, reflection: old.reflection || '' };
+  save();
+  render();
+}
+
+function toggle(d, i) {
+  const b = state.weeks[selectedWeek].days[d][i];
+  b.done = !b.done;
+  save();
+  render();
+}
+
+function setReflection(v) {
+  state.weeks[selectedWeek] = state.weeks[selectedWeek] || { days: Array.from({ length: 7 }, () => []) };
+  state.weeks[selectedWeek].reflection = v;
+  save();
+}
+
+// Streak: consecutive days where every starred block was done. Days with no starred blocks don't break it.
+function streak() {
+  let n = 0;
+  const t = today();
+  for (let i = 0; i < 365; i++) {
+    const starred = dayBlocks(addDays(t, -i)).filter(b => b.star);
+    if (!starred.length) continue;
+    if (starred.every(b => b.done)) n++;
+    else if (i === 0) continue;
+    else break;
+  }
+  return n;
+}
+
+// ---------- items ----------
+function addItem() {
+  const name = $('#iname').value.trim();
+  if (!name) return;
+  if (state.items.length >= FREE_LIMIT) {
+    alert(`The Free plan allows up to ${FREE_LIMIT} items. Delete one to add another.`);
+    return;
+  }
+  state.items.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name,
+    category: $('#icat').value,
+    minutes: Number($('#imin').value) || 60,
+    star: $('#istar').checked
+  });
+  save();
+  render();
+}
+function setHours(which, v) {
+  const next = Object.assign({}, state.settings, { [which]: Number(v) });
+  if (next.end <= next.start) {
+    alert('The end time must be later than the start time.');
+    render();
+    return;
+  }
+  state.settings = next;
+  save();
+  render();
+}
+function removeItem(id) {
+  state.items = state.items.filter(i => i.id !== id);
+  save();
+  render();
+}
+function toggleStar(id) {
+  const it = state.items.find(i => i.id === id);
+  it.star = !it.star;
+  save();
+  render();
+}
+
+// ---------- views ----------
+function weekView() {
+  const days = state.weeks[selectedWeek] ? state.weeks[selectedWeek].days : null;
+  const reflection = state.weeks[selectedWeek] ? state.weeks[selectedWeek].reflection : '';
+  const label = parse(selectedWeek).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const s = streak();
+  let html = `
+    <div class="card row">
+      <button class="ghost" onclick="shiftWeek(-7)">&larr; Previous</button>
+      <strong>Week of ${label}</strong>
+      <button class="ghost" onclick="shiftWeek(7)">Next &rarr;</button>
+      <button class="ghost" onclick="selectedWeek=weekOf(today());render()">This week</button>
+    </div>
+    <div class="card row">
+      <span class="streak">🔥 Streak: ${s} day${s === 1 ? '' : 's'}</span>
+      <span class="muted">Tick off your starred tasks each day to build it.</span>
+      <button class="primary" onclick="generate()">${days ? 'Regenerate schedule' : 'Generate schedule'}</button>
+    </div>`;
+
+  if (!days) {
+    html += `<div class="card muted">No schedule for this week yet. Add items on the Items page, then press Generate.</div>`;
+  } else {
+    days.forEach((blocks, d) => {
+      const date = addDays(selectedWeek, d);
+      let t = state.settings.start * 60;
+      const rows = blocks.map((b, i) => {
+        const s = t; t += b.min + 10;
+        return `<div class="block ${b.done ? 'done' : ''}">
+          <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggle(${d},${i})">
+          <span class="time">${fmt(s)}–${fmt(s + b.min)}</span>
+          <span class="name">${b.star ? '⭐ ' : ''}${esc(b.name)}</span>
+          <span class="tag">${esc(b.cat)}</span>
+        </div>`;
+      }).join('') || `<p class="muted">Nothing scheduled</p>`;
+      html += `<div class="card day"><h3>${DAYS[d]} <span class="muted">${date}</span></h3>${rows}</div>`;
+    });
+  }
+
+  html += `<div class="card"><h3>Weekly reflection</h3>
+    <textarea placeholder="What went well this week? What would you change?" oninput="setReflection(this.value)">${esc(reflection)}</textarea></div>`;
+  return html;
+}
+
+function shiftWeek(n) { selectedWeek = addDays(selectedWeek, n); render(); }
+
+function itemsView() {
+  const list = state.items.length ? state.items.map(i => `
+    <div class="block">
+      <span class="name">${i.star ? '⭐ ' : ''}${esc(i.name)}</span>
+      <span class="tag">${esc(i.category)}</span>
+      <span class="muted">${i.minutes} min/week</span>
+      <button class="ghost" onclick="toggleStar('${i.id}')">${i.star ? 'Unstar' : 'Star'}</button>
+      <button class="danger" onclick="removeItem('${i.id}')">Delete</button>
+    </div>`).join('') : `<p class="muted">No items yet.</p>`;
+  const full = state.items.length >= FREE_LIMIT;
+  const hourOpts = sel => Array.from({ length: 25 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${pad(h)}:00</option>`).join('');
+  return `
+    <div class="card">
+      <h3>Add an item</h3>
+      <div class="row">
+        <input type="text" id="iname" placeholder="e.g. Gym session, Call mum, Guitar" style="flex:1;min-width:180px" ${full ? 'disabled' : ''}>
+        <select id="icat" ${full ? 'disabled' : ''}>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+        <input type="number" id="imin" min="15" step="15" value="60" style="width:110px" placeholder="min/week" ${full ? 'disabled' : ''}>
+        <label class="row"><input type="checkbox" id="istar" ${full ? 'disabled' : ''}> Counts toward streak</label>
+        <button class="primary" onclick="addItem()" ${full ? 'disabled' : ''}>Add</button>
+      </div>
+      <p class="muted">${state.items.length} of ${FREE_LIMIT} items used on the Free plan.${full ? ' Delete an item to add another.' : ''}</p>
+    </div>
+    <div class="card">
+      <h3>Your day</h3>
+      <div class="row">
+        <label>Start <select onchange="setHours('start', this.value)">${hourOpts(state.settings.start)}</select></label>
+        <label>End <select onchange="setHours('end', this.value)">${hourOpts(state.settings.end)}</select></label>
+        <span class="muted">Blocks are scheduled between these times. Regenerate your week to apply changes.</span>
+      </div>
+    </div>
+    <div class="card"><h3>Your items</h3>${list}</div>`;
+}
+
+function yearView() {
+  const t = today();
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const first = new Date(selectedYear, m, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const count = new Date(selectedYear, m + 1, 0).getDate();
+    let cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<div class="h">${h}</div>`).join('');
+    for (let i = 0; i < offset; i++) cells += `<div></div>`;
+    for (let day = 1; day <= count; day++) {
+      const ds = iso(new Date(selectedYear, m, day));
+      const blocks = dayBlocks(ds);
+      let cls = '';
+      if (blocks.length) cls = blocks.every(b => b.done) ? 'full' : 'has';
+      if (ds === t) cls += ' today';
+      cells += `<div class="${cls.trim()}" title="${ds}">${day}</div>`;
+    }
+    return `<div class="card month"><h4>${first.toLocaleString('en-GB', { month: 'long' })}</h4><div class="grid">${cells}</div></div>`;
+  }).join('');
+  return `
+    <div class="card row">
+      <button class="ghost" onclick="selectedYear--;render()">&larr;</button>
+      <strong>${selectedYear}</strong>
+      <button class="ghost" onclick="selectedYear++;render()">&rarr;</button>
+      <span class="muted">Blue = planned, green = all done</span>
+    </div>
+    <div class="months">${months}</div>`;
+}
+
+function pricingView() {
+  const tier = (name, price, items) => `<div class="card tier"><h3>${name}</h3><div class="price">${price}</div><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  return `<p class="muted">Placeholder prices. Change these before launch.</p>
+    <div class="tiers">
+      ${tier('Free', '£0', ['Weekly planner', 'Up to 10 items', 'Year calendar'])}
+      ${tier('Plus', '£4.99/mo', ['Unlimited items', 'Shared calendars', 'Gym and meal planners (coming soon)'])}
+    </div>`;
+}
+
+// ---------- render ----------
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  const views = { week: weekView, items: itemsView, year: yearView, pricing: pricingView };
+  $('#app').innerHTML = views[view]();
+}
+
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+render();
+</script>
+</body>
+</html>
