@@ -184,7 +184,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 <div id="sum"></div>
 <div id="grid"></div>
 <div id="pools"></div>
-<p class="note">Changes save automatically in this browser, so they stay on this device. Each new week starts automatically on Monday with fresh ticks, and your streak carries on. Past weeks keep their ticks for about three months so you can look back.</p>
+<p class="note">Changes save automatically in this browser, and to your account when you’re signed in. Each new week starts automatically on Monday with fresh ticks, and your streak carries on. Past weeks keep their ticks for about three months so you can look back.</p>
 </div>
 <div id="v-other" hidden></div>
 </main>
@@ -203,7 +203,25 @@ function fresh(){return{hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7&&o.d.every((d,i)=>d.length===DEF[i].length)))return fresh();const r=JSON.parse(JSON.stringify(o));r.loc=r.loc||'';r.hist=r.hist||{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
+// ---------- Firebase: accounts and sync ----------
+// These values identify the Firebase project. They are public by design; access is protected by Firestore rules.
+const FBV='13.5.1',FBC={apiKey:'AIzaSyDP8r8Tc-2T6tO81Ib5664Jv8D2WBSeBEY',authDomain:'planit-pro-4c01a.firebaseapp.com',projectId:'planit-pro-4c01a',storageBucket:'planit-pro-4c01a.firebasestorage.app',messagingSenderId:'58886153457',appId:'1:58886153457:web:b25004e88078bab4943550'};
+let fbp=null,USER=null,SYNC='',sT=null,LOADING=false;
+function FB(){if(!fbp){const u=n=>'https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+n+'.js';fbp=Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]).then(([a,au,fs])=>{const app=a.initializeApp(FBC);return{au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)}});fbp.catch(()=>{fbp=null})}return fbp}
+const SYNC_ERR='Couldn’t sync just now. Your changes are saved on this device and will sync next time.';
+function setSync(t){SYNC=t;const e=$('syn');if(e)e.textContent=t}
+function cloudSave(){if(!USER||LOADING)return;clearTimeout(sT);setSync('Saving…');sT=setTimeout(cloudPush,1200)}
+// The plan is stored as one JSON string per person, at users/{uid}
+async function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return;const uid=USER.uid;try{const{fs,db}=await FB();await fs.setDoc(fs.doc(db,'users',uid),{plan:JSON.stringify(S),updated:fs.serverTimestamp()});if(USER&&USER.uid===uid)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}}
+// On sign-in: if the account already has a plan, load it. If not, upload this device's plan to the account.
+async function cloudLoad(user){LOADING=true;setSync('Syncing…');try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;if(d&&d.plan){S=merge(JSON.parse(d.plan));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}roll();refresh();setSync('All changes synced')}else{LOADING=false;await cloudPush()}}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}}
+function refresh(){if(cur==='week')render();else other()}
+function acct(){const a=$('si');if(a)a.textContent=USER?'Account':'Sign in'}
+async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;acct();if(u&&(!was||was.uid!==u.uid))cloudLoad(u);if(!u)setSync('');if(cur==='signin')other()})}catch(e){}}
+async function signOut(){if(sT)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
+try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
+S=fresh();try{localStorage.removeItem(K)}catch(e){}roll();if(location.hash==='#week')go();else location.hash='week'}
 function cnt(){const c={};DEF.forEach((d,i)=>d.forEach((s,j)=>{if(s.p==='evening'){const v=S.d[i][j].v;c[v]=(c[v]||0)+1}}));return c}
 function pick(i,j){const s=DEF[i][j],cur=S.d[i][j].v,c=cnt();let o=(S.pools[s.p]||[]).filter(x=>x!==cur);const ok=o.filter(x=>s.p!=='evening'||EX.includes(x)||(c[x]||0)<S.cap);if(ok.length)o=ok;if(o.length)S.d[i][j].v=o[Math.floor(Math.random()*o.length)]}
 const VT=[[/driving range/i,'golf driving range','driving range'],[/swim/i,'swimming pool','swimming pool'],[/gym/i,'gym','gym']];
@@ -323,32 +341,46 @@ const V=[['week','My week'],['year','Year calendar'],['reflect','Weekly reflecti
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
-function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));$('bk').hidden=cur==='week';$('si').hidden=cur==='signin';$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));$('bk').hidden=cur==='week';$('si').hidden=cur==='signin';$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD)closeDay()});
-// ---------- sign in (design only: accounts will use Firebase later) ----------
+// ---------- sign in ----------
 let AM='in';
+const BADPW='That email and password don’t match. Check them and try again.',GCLOSED='Google sign-in was closed before it finished.';
+const AERR={'auth/invalid-credential':BADPW,'auth/wrong-password':BADPW,'auth/user-not-found':BADPW,'auth/email-already-in-use':'There’s already an account with that email. Try signing in instead.','auth/weak-password':'Choose a stronger password, at least 8 characters.','auth/invalid-email':'Enter a valid email address.','auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.','auth/network-request-failed':'Couldn’t reach the server. Check your connection and try again.','auth/popup-closed-by-user':GCLOSED,'auth/cancelled-popup-request':GCLOSED,'auth/popup-blocked':'Your browser blocked the Google pop-up. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Sign-in isn’t allowed on this web address yet.','auth/operation-not-allowed':'This sign-in method isn’t switched on yet.'};
+const aerr=e=>AERR[e&&e.code]||'Something went wrong. Try again.';
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function vAccount(){const nm=USER.displayName||USER.email;
+return h('div',{class:'auth'},h('div',{},h('h1',{},'Your account'),h('p',{class:'sub'},'Signed in as ',h('b',{},nm),USER.displayName&&USER.email?' ('+USER.email+')':'')),
+h('div',{class:'msg',id:'syn','aria-live':'polite'},SYNC||'All changes synced'),
+h('p',{class:'sub'},'Your planner saves to your account, so it’s the same on every device you sign in on.'),
+h('button',{type:'button',class:'pri',onclick:()=>{location.hash='week'}},'Go to my week'),
+h('button',{type:'button',onclick:signOut},'Sign out'))}
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
-function vSignin(){const up=AM==='up';
+function vSignin(){if(USER)return vAccount();const up=AM==='up';
 const err=h('div',{class:'err',role:'alert'}),st=h('div',{'aria-live':'polite'});
 const mode=m=>{AM=m;other();const e=$(m==='up'?'an':'ae');if(e)e.focus()};
 const fld=(id,lab,inp)=>h('div',{class:'f'},h('label',{for:id},lab),inp);
 const pw=h('input',{type:'password',id:'ap',autocomplete:up?'new-password':'current-password'});
 const show=h('button',{type:'button','aria-pressed':'false','aria-label':'Show password',onclick:()=>{const s=pw.type==='password';pw.type=s?'text':'password';show.textContent=s?'Hide':'Show';show.setAttribute('aria-pressed',s?'true':'false')}},'Show');
-const soon=t=>{err.textContent='';st.replaceChildren(h('div',{class:'msg'},t+' Accounts are coming soon. Until then, your planner saves on this device.'))};
-const submit=e=>{e.preventDefault();st.replaceChildren();const em=$('ae').value.trim(),p=pw.value,n=up?$('an').value.trim():'';
+const sb=h('button',{type:'submit',class:'pri'},up?'Create account':'Sign in');
+const busy=on=>{sb.disabled=on;g.disabled=on;sb.textContent=on?(up?'Creating account…':'Signing in…'):(up?'Create account':'Sign in')};
+const done=()=>{pw.value='';location.hash='week'};
+const submit=async e=>{e.preventDefault();st.replaceChildren();err.textContent='';const em=$('ae').value.trim(),p=pw.value,n=up?$('an').value.trim():'';
 if(up&&!n){err.textContent='Enter your name.';return}
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent='Enter a valid email address.';return}
+if(!EMAIL.test(em)){err.textContent='Enter a valid email address.';return}
 if(!p){err.textContent='Enter your password.';return}
 if(up&&p.length<8){err.textContent='Use at least 8 characters for your password.';return}
-pw.value='';soon(up?'Thanks, '+n+'!':'Thanks!')};
-const g=h('button',{type:'button',class:'gbtn',onclick:()=>soon('Google sign-in isn’t switched on yet.')},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
+busy(true);try{const{au,auth}=await FB();if(up){const c=await au.createUserWithEmailAndPassword(auth,em,p);await au.updateProfile(c.user,{displayName:n})}else await au.signInWithEmailAndPassword(auth,em,p);done()}catch(x){err.textContent=aerr(x);busy(false)}};
+const forgot=async()=>{const em=$('ae').value.trim();st.replaceChildren();if(!EMAIL.test(em)){err.textContent='Enter your email above, then press Forgot password again.';$('ae').focus();return}err.textContent='';
+try{const{au,auth}=await FB();await au.sendPasswordResetEmail(auth,em);st.replaceChildren(h('div',{class:'msg'},'If there’s an account for '+em+', we’ve sent it a link to reset the password. Check your inbox and spam folder.'))}catch(x){err.textContent=aerr(x)}};
+const g=h('button',{type:'button',class:'gbtn',onclick:async()=>{err.textContent='';st.replaceChildren();busy(true);try{const{au,auth}=await FB();await au.signInWithPopup(auth,new au.GoogleAuthProvider());done()}catch(x){err.textContent=aerr(x);busy(false)}}},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
 const seg=h('div',{class:'seg',role:'group','aria-label':'Sign in or create an account'},h('button',{type:'button','aria-pressed':up?'false':'true',onclick:()=>mode('in')},'Sign in'),h('button',{type:'button','aria-pressed':up?'true':'false',onclick:()=>mode('up')},'Create account'));
 const form=h('form',{novalidate:true,onsubmit:submit},
 up?fld('an','Your name',h('input',{type:'text',id:'an',autocomplete:'name',maxlength:60})):null,
 fld('ae','Email',h('input',{type:'email',id:'ae',autocomplete:'email',maxlength:120})),
-h('div',{class:'f'},h('div',{class:'pwr'},h('label',{for:'ap'},'Password'),up?null:h('button',{type:'button',class:'lb',onclick:()=>soon('Password reset isn’t switched on yet.')},'Forgot password?')),h('div',{class:'pw'},pw,show),up?h('span',{class:'hint'},'At least 8 characters'):null),
-err,h('button',{type:'submit',class:'pri'},up?'Create account':'Sign in'));
+h('div',{class:'f'},h('div',{class:'pwr'},h('label',{for:'ap'},'Password'),up?null:h('button',{type:'button',class:'lb',onclick:forgot},'Forgot password?')),h('div',{class:'pw'},pw,show),up?h('span',{class:'hint'},'At least 8 characters'):null),
+err,sb);
 return h('div',{class:'auth'},h('div',{},h('h1',{},up?'Create your account':'Welcome back'),h('p',{class:'sub'},up?'Save your plan and pick it up on any device.':'Sign in to sync your plan across your devices.')),seg,g,h('div',{class:'or'},'or'),form,st,h('p',{class:'ft'},'Just looking? ',h('a',{href:'#week'},'Continue without an account')))}
 function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={year:vYear,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const sl=(id,l,o)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id},o.map(x=>h('option',{value:x},x))));
@@ -459,7 +491,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wm').hidden){wc
 $('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})),a=h('a',{href:u,download:'planit-pro-backup.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 function init(){
 try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
-roll();render();go()}
+roll();render();go();fbInit()}
 let lastD=tkey(new Date());
 function tick(){const t=tkey(new Date());if(t!==lastD){lastD=t;roll();render();if(cur!=='week')other()}else renderStk()}
 init();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
