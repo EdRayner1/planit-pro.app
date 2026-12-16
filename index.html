@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Planit Pro: my week</title>
+<title>Planit Pro: plan your whole week</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A weekly planner that keeps fixed routines in place and leaves flexible slots for evenings, weekends, cooking and free time, with a streak, a year calendar, weekly reflection, a workout builder, a meal planner and a shopping list.">
+<meta name="description" content="Planit Pro is a free weekly planner for your whole life: routines, workouts, meals, hobbies and time with friends, with a streak to keep you going. Sign in to sync your plan across devices.">
+<meta property="og:title" content="Planit Pro: plan your whole week">
+<meta property="og:description" content="A free weekly planner for routines, workouts, meals, hobbies and time with friends.">
+<meta property="og:url" content="https://planit-pro.app/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://planit-pro.app/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
 <style>
 :root{--bg:#F4F6F5;--sf:#FFFFFF;--ink:#16211F;--mu:#4C5A57;--ln:#C9D3D0;--ac:#0E6B5F;--on:#FFFFFF;--tt:#D9EEEA;--ti:#0B4F46;--ct:#FBE3DB;--ci:#7A3220;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -218,10 +223,17 @@ async function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return;const uid=US
 async function cloudLoad(user){LOADING=true;setSync('Syncing…');try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;if(d&&d.plan){S=merge(JSON.parse(d.plan));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}roll();refresh();setSync('All changes synced')}else{LOADING=false;await cloudPush()}}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}}
 function refresh(){if(cur==='week')render();else other()}
 function acct(){const a=$('si');if(a)a.textContent=USER?'Account':'Sign in'}
-async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;acct();if(u&&(!was||was.uid!==u.uid))cloudLoad(u);if(!u)setSync('');if(cur==='signin')other()})}catch(e){}}
+// Landing: new visitors arrive on sign-in. People who are signed in, or chose to continue without an account, go to their week.
+// These two flags live outside the plan so they survive sign-out clearing it.
+const flag=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)==='1';if(v)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){return false}};
+const GUEST='planitpro-guest',SIGNED='planitpro-signedin';
+let LAND=false;
+async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);acct();if(u&&(!was||was.uid!==u.uid))cloudLoad(u);if(!u)setSync('');
+if(LAND){LAND=false;if(u&&cur==='signin'){location.hash='week';return}}
+if(cur==='signin')other()})}catch(e){}}
 async function signOut(){if(sT)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
 try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
-S=fresh();try{localStorage.removeItem(K)}catch(e){}roll();if(location.hash==='#week')go();else location.hash='week'}
+S=fresh();try{localStorage.removeItem(K)}catch(e){}flag(SIGNED,false);flag(GUEST,false);roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
 function cnt(){const c={};DEF.forEach((d,i)=>d.forEach((s,j)=>{if(s.p==='evening'){const v=S.d[i][j].v;c[v]=(c[v]||0)+1}}));return c}
 function pick(i,j){const s=DEF[i][j],cur=S.d[i][j].v,c=cnt();let o=(S.pools[s.p]||[]).filter(x=>x!==cur);const ok=o.filter(x=>s.p!=='evening'||EX.includes(x)||(c[x]||0)<S.cap);if(ok.length)o=ok;if(o.length)S.d[i][j].v=o[Math.floor(Math.random()*o.length)]}
 const VT=[[/driving range/i,'golf driving range','driving range'],[/swim/i,'swimming pool','swimming pool'],[/gym/i,'gym','gym']];
@@ -381,7 +393,7 @@ up?fld('an','Your name',h('input',{type:'text',id:'an',autocomplete:'name',maxle
 fld('ae','Email',h('input',{type:'email',id:'ae',autocomplete:'email',maxlength:120})),
 h('div',{class:'f'},h('div',{class:'pwr'},h('label',{for:'ap'},'Password'),up?null:h('button',{type:'button',class:'lb',onclick:forgot},'Forgot password?')),h('div',{class:'pw'},pw,show),up?h('span',{class:'hint'},'At least 8 characters'):null),
 err,sb);
-return h('div',{class:'auth'},h('div',{},h('h1',{},up?'Create your account':'Welcome back'),h('p',{class:'sub'},up?'Save your plan and pick it up on any device.':'Sign in to sync your plan across your devices.')),seg,g,h('div',{class:'or'},'or'),form,st,h('p',{class:'ft'},'Just looking? ',h('a',{href:'#week'},'Continue without an account')))}
+return h('div',{class:'auth'},h('div',{},h('h1',{},up?'Create your account':'Welcome back'),h('p',{class:'sub'},up?'Save your plan and pick it up on any device.':'Sign in to sync your plan across your devices.')),seg,g,h('div',{class:'or'},'or'),form,st,h('p',{class:'ft'},'Just looking? ',h('a',{href:'#week',onclick:()=>flag(GUEST,true)},'Continue without an account')))}
 function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={year:vYear,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const sl=(id,l,o)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id},o.map(x=>h('option',{value:x},x))));
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -491,6 +503,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wm').hidden){wc
 $('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})),a=h('a',{href:u,download:'planit-pro-backup.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 function init(){
 try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
+if(location.hash.length<2&&!flag(GUEST)&&!flag(SIGNED)){history.replaceState(null,'','#signin');LAND=true}
 roll();render();go();fbInit()}
 let lastD=tkey(new Date());
 function tick(){const t=tkey(new Date());if(t!==lastD){lastD=t;roll();render();if(cur!=='week')other()}else renderStk()}
