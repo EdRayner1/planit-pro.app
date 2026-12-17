@@ -182,6 +182,28 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .rcp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .rcp .row{margin:0}
 .wsc{color:var(--ac);font-weight:600}
+.yr{max-width:860px;display:flex;flex-direction:column;gap:16px}
+.ytl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.yt{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.yt b{font-size:30px;line-height:1.1;color:var(--ink)}.yt span{color:var(--mu);font-size:14px}
+.ycard{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ycard h2{margin:0;font-size:20px}.ycard>p{margin:0}
+.yins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.yins li{display:flex;gap:10px;align-items:flex-start}.yins .em{font-size:20px;line-height:1.2}
+.bc-p{height:160px;padding:10px 40px 0 0}
+.bc-in{position:relative;height:100%;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--ln)}
+.bc-ls{display:flex;gap:2px;padding-right:40px;margin-top:4px}.bc-ls .bc-l{flex:1;text-align:center}
+.bc-g{position:absolute;left:0;right:-40px;border-top:1px dashed var(--ln);font-size:11px;color:var(--mu);text-align:right;line-height:0;pointer-events:none}
+.bc-c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.bc-w{flex:1;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.bc-b{width:100%;max-width:40px;background:var(--ac);border-radius:4px 4px 0 0;cursor:pointer;outline-offset:2px}
+.bc-b.now{opacity:.55}.bc-b.on,.bc-b:hover{filter:brightness(1.15);box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--ac)}
+.bc-l{font-size:12px;color:var(--mu);line-height:1}
+.bcr{margin:6px 0 0;min-height:1.4em;color:var(--ink)}
+.bct summary{cursor:pointer;font-size:14px;color:var(--mu)}.bct table{border-collapse:collapse;margin-top:6px;font-size:14px}.bct td,.bct th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--ln)}
+.hb{display:flex;flex-direction:column;gap:8px}
+.hb-r{display:grid;grid-template-columns:minmax(90px,170px) 1fr 48px;gap:10px;align-items:center}
+.hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-t{height:14px}.hb-b{height:100%;background:var(--ac);border-radius:0 4px 4px 0}.hb-v{font-weight:600;text-align:right}
+.ymd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ymd>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:10px}.ymd .em{font-size:26px}.ymd b{font-size:24px}
 .nudge.ci{flex-direction:column;align-items:stretch;gap:10px}
 .ci .cih span{display:block}
 .ci .cio{display:flex;flex-wrap:wrap;gap:6px}
@@ -528,7 +550,7 @@ if(s.ci)li('How it felt:',MOODS.map((m,i)=>s.moods[i]?m[0]+' '+s.moods[i]:'').fi
 const msg=h('p',{class:'sm',role:'status'});
 return h('section',{class:'rcp','aria-labelledby':'rch'+off},h('div',{class:'rct'},h('div',{},h('p',{class:'sm'},off===0?'This week so far':'Week of '+f(s.W[0],{day:'numeric',month:'long'})),h('h2',{id:'rch'+off},s.label)),h('div',{class:'rsc','aria-label':'Weekly score '+s.pct+' percent'},s.pct+'%')),
 tr?h('p',{class:'rtr'},tr):null,h('ul',{},L),
-h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:()=>shareRecap(s,msg)},'Share my week')),msg)}
+h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:()=>shareRecap(s,msg)},'Share my week'),h('a',{href:'#stats',class:'nb'},'See my year')),msg)}
 // Draw the recap as a square image, then share it (phones) or download it (computers)
 function shareRecap(s,msg){const c=document.createElement('canvas'),Z=1080;c.width=Z;c.height=Z;const x=c.getContext('2d');
 const g=x.createLinearGradient(0,0,Z,Z);g.addColorStop(0,'#0f4f47');g.addColorStop(1,'#12332f');x.fillStyle=g;x.fillRect(0,0,Z,Z);
@@ -547,6 +569,58 @@ const a=h('a',{href:URL.createObjectURL(b),download:'my-week-planit-pro.png'});d
 let MRH=false;
 function monRecap(){const t=new Date();if(MRH||![1,2].includes(t.getDay()))return null;const lm=tkey(wkDates(-1)[0]);if(S.rcs===lm)return null;const s=wkStats(-1);if(!s)return null;
 return h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Last week: '+s.pct+'%, '+s.label.toLowerCase()),h('span',{},(trendTxt(s)?trendTxt(s)+'. ':'')+'See your recap and share it.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=-1;location.hash='reflect'}},'See last week'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rcs=lm;save();renderStk()}},'Not now')))}
+// ---------- My year: stats built from week history and check-ins ----------
+// yearData(): every day Planit Pro has data for (past weeks from S.hist, plus this week up to today)
+function yearData(){const days=[],tk=tkey(new Date()),add=(mk,r,X,V,cw)=>{const m=new Date(mk+'T12:00');r.forEach((slots,i)=>{const dt=new Date(m);dt.setDate(m.getDate()+i);const k=tkey(dt);if(cw&&k>tk)return;
+const x=(X[i]||[]),v=(V[i]||[]),acts=[];slots.forEach((s,j)=>{if(x[j]&&s.p&&v[j]&&!/^free|rest/i.test(v[j]))acts.push(v[j])});
+days.push({k,dt,i,t:slots.length,x:slots.reduce((a,_,j)=>a+(x[j]?1:0),0),acts,m:S.ci&&S.ci[k]?S.ci[k].m:null})})};
+Object.keys(S.hist||{}).sort().forEach(mk=>{const h0=S.hist[mk];if(h0&&h0.x)add(mk,h0.r||S.r,h0.x,h0.v||[],false)});
+if(S.wk)add(S.wk,S.r,S.d.map(d=>d.map(s=>s.x?1:0)),S.d.map(d=>d.map(s=>s.v)),true);return days.filter(d=>d.t)}
+function yearStats(){const days=yearData();if(!days.length)return null;
+const tot=days.reduce((a,d)=>a+d.t,0),dn=days.reduce((a,d)=>a+d.x,0);
+const weeks=[...Object.keys(S.hist||{}).sort().map(mk=>{const h0=S.hist[mk];let t=0,x=0;(h0.x||[]).forEach(d=>(d||[]).forEach(v=>{t++;x+=v?1:0}));return{mk,pct:t?Math.round(x/t*100):0,x,t}}).filter(w=>w.t)];
+if(S.wk){let t=0,x=0;S.d.forEach(d=>d.forEach(s=>{t++;x+=s.x?1:0}));if(t)weeks.push({mk:S.wk,pct:Math.round(x/t*100),x,t,now:true})}
+const act={};days.forEach(d=>d.acts.forEach(a=>{act[a]=(act[a]||0)+1}));const acts=Object.entries(act).sort((a,b)=>b[1]-a[1]);
+const wd=D.map((_,i)=>{const ds=days.filter(d=>d.i===i),t=ds.reduce((a,d)=>a+d.t,0),x=ds.reduce((a,d)=>a+d.x,0);return{i,pct:t?Math.round(x/t*100):null,n:ds.length}});
+const mo={};days.forEach(d=>{const k=d.k.slice(0,7);(mo[k]=mo[k]||{t:0,x:0,n:0});mo[k].t+=d.t;mo[k].x+=d.x;mo[k].n++});
+const months=Object.entries(mo).filter(([,v])=>v.n>=7).map(([k,v])=>({k,pct:Math.round(v.x/v.t*100)})).sort((a,b)=>b.pct-a.pct);
+const md=days.filter(d=>d.m!=null),moods=[0,1,2].map(m=>md.filter(d=>d.m===m).length);
+// mood insight: which activity days felt best compared with the rest (needs at least 3 check-ins with and without it)
+let mi=null;if(md.length>=6)acts.slice(0,8).forEach(([a])=>{const w=md.filter(d=>d.acts.includes(a)),wo=md.filter(d=>!d.acts.includes(a));if(w.length<3||wo.length<3)return;
+const g1=Math.round(w.filter(d=>d.m===2).length/w.length*100),g0=Math.round(wo.filter(d=>d.m===2).length/wo.length*100);if(g1-g0>=15&&(!mi||g1-g0>mi.g1-mi.g0))mi={a,g1,g0}});
+// favourite day for the top activity
+let fav=null;if(acts.length&&acts[0][1]>=4){const a=acts[0][0],c=D.map((_,i)=>days.filter(d=>d.i===i&&d.acts.includes(a)).length),b=c.indexOf(Math.max(...c));if(c[b]>=2)fav={a,day:D[b]}}
+const full=weeks.filter(w=>!w.now),avg=full.length?Math.round(full.reduce((a,w)=>a+w.pct,0)/full.length):null;
+return{days,since:days[0].dt,tot,dn,weeks,acts,wd,months,moods,mi,fav,avg,best:Math.max(S.best||0,streak().n),ci:md.length}}
+// Single-series bar chart: one accent hue, values in text colours, a hover/focus readout and a table view
+function barChart(items,opt){const rd=h('p',{class:'bcr sm','aria-live':'polite'},opt.hint||'Hover or tap a bar for details.'),max=opt.max||Math.max(1,...items.map(x=>x.v||0));
+const bars=items.map(x=>{const b=h('div',{class:'bc-b'+(x.now?' now':''),tabindex:'0',role:'img','aria-label':x.tip,style:'height:'+(x.v==null?0:Math.max(2,x.v/max*100))+'%'});
+const show=()=>{rd.textContent=x.tip;b.classList.add('on')},hide=()=>b.classList.remove('on');b.onmouseenter=show;b.onfocus=show;b.onclick=show;b.onmouseleave=hide;b.onblur=hide;
+return h('div',{class:'bc-c'},h('div',{class:'bc-w'},b))});
+const tbl=h('details',{class:'bct'},h('summary',{},'Show as a table'),h('table',{},h('thead',{},h('tr',{},h('th',{},opt.th[0]),h('th',{},opt.th[1]))),h('tbody',{},items.map(x=>h('tr',{},h('td',{},x.full||x.l),h('td',{},x.v==null?'No data':x.v+(opt.unit||'')))))));
+const grid=opt.max===100?[h('span',{class:'bc-g',style:'bottom:100%','aria-hidden':'true'},'100%'),h('span',{class:'bc-g',style:'bottom:50%','aria-hidden':'true'},'50%')]:[];
+return h('div',{class:'bc'},h('div',{class:'bc-p'+(opt.labels?'':' dense')},h('div',{class:'bc-in'},grid,bars)),opt.labels?h('div',{class:'bc-ls','aria-hidden':'true'},items.map(x=>h('span',{class:'bc-l'},x.l))):null,rd,tbl)}
+function vStats(){const s=yearStats(),f=(d,o)=>d.toLocaleDateString('en-GB',o);
+if(!s)return h('div',{},h('p',{class:'sub'},'Your stats build up as you use Planit Pro. Tick things off in My week and check in in the evenings, and this page fills with your year.'),h('a',{href:'#week',class:'nb'},'Go to My week'));
+const tile=(n,l)=>h('div',{class:'yt'},h('b',{},n),h('span',{},l));
+const ins=[];const I=(em,t)=>ins.push(h('li',{},h('span',{class:'em','aria-hidden':'true'},em),h('span',{},t)));
+if(s.acts.length)I('🏆','Your most done activity is '+s.acts[0][0]+': '+s.acts[0][1]+' time'+(s.acts[0][1]>1?'s':'')+(s.fav?', most often on '+s.fav.day+'s':'')+'.');
+if(s.months.length>=2)I('📅','Your best month was '+new Date(s.months[0].k+'-15').toLocaleDateString('en-GB',{month:'long',year:'numeric'})+', with '+s.months[0].pct+'% of your plan done.');
+const wds=s.wd.filter(w=>w.pct!=null&&w.n>=2);if(wds.length>=5){const b=wds.reduce((a,w)=>w.pct>a.pct?w:a),l=wds.reduce((a,w)=>w.pct<a.pct?w:a);if(b.pct-l.pct>=10)I('📈','You get most done on '+D[b.i]+'s ('+b.pct+'%) and least on '+D[l.i]+'s ('+l.pct+'%).')}
+if(s.mi)I('🔥','On days you did '+s.mi.a+', you felt great '+s.mi.g1+'% of the time, compared with '+s.mi.g0+'% on other days.');
+if(s.best>=3)I('⭐','Your best streak is '+s.best+' days.');
+const ws=s.weeks.slice(-26).map(w=>{const d=new Date(w.mk+'T12:00'),l=f(d,{day:'numeric',month:'short'});return{v:w.pct,l,full:'Week of '+l+(w.now?' (so far)':''),now:w.now,tip:'Week of '+f(d,{day:'numeric',month:'long'})+(w.now?' (so far)':'')+': '+w.pct+'%, '+w.x+' of '+w.t+' tasks'}});
+const wdi=s.wd.map(w=>({v:w.pct,l:D[w.i].slice(0,3),full:D[w.i],tip:D[w.i]+': '+(w.pct==null?'no data yet':w.pct+'% done on average')}));
+const amax=s.acts.length?s.acts[0][1]:1;
+const short=s.days.length<14;
+return h('div',{class:'yr'},h('p',{class:'sub'},'Everything you’ve done since '+f(s.since,{day:'numeric',month:'long',year:'numeric'})+'. The longer you use Planit Pro, the more this page can tell you.'),
+short?h('div',{class:'nudge'},h('div',{},h('b',{},'Just getting started'),h('span',{},'You have '+s.days.length+' day'+(s.days.length>1?'s':'')+' of data so far. Insights get sharper after a few weeks, especially if you check in in the evenings.'))):null,
+h('div',{class:'ytl'},tile(s.dn.toLocaleString('en-GB'),'tasks ticked'),tile(s.weeks.length,'week'+(s.weeks.length>1?'s':'')+' planned'),tile(s.avg!=null?s.avg+'%':'–','average weekly score'),tile(s.best+(s.best===1?' day':' days'),'best streak'),tile(s.ci,'evening check-ins')),
+ins.length?h('section',{class:'ycard'},h('h2',{},'What we’ve noticed'),h('ul',{class:'yins'},ins)):null,
+h('section',{class:'ycard'},h('h2',{},'Weekly score'),h('p',{class:'sm'},s.weeks.length>26?'Your last 26 weeks.':'Each bar is one week. This week is still in progress.'),barChart(ws,{th:['Week','Score'],unit:'%',max:100})),
+s.acts.length?h('section',{class:'ycard'},h('h2',{},'What you did most'),h('div',{class:'hb'},s.acts.slice(0,8).map(([a,n])=>h('div',{class:'hb-r'},h('span',{class:'hb-l'},a),h('div',{class:'hb-t'},h('div',{class:'hb-b',style:'width:'+Math.max(2,n/amax*100)+'%'})),h('span',{class:'hb-v'},n+'×'))))):null,
+h('section',{class:'ycard'},h('h2',{},'By day of the week'),h('p',{class:'sm'},'How much of your plan you get done on each day, on average.'),barChart(wdi,{th:['Day','Done'],unit:'%',labels:true,max:100})),
+s.ci?h('section',{class:'ycard'},h('h2',{},'How your days felt'),h('div',{class:'ymd'},MOODS.map(([em,lb],m)=>h('div',{},h('span',{class:'em','aria-hidden':'true'},em),h('b',{},s.moods[m]),h('span',{class:'sm'},lb+' day'+(s.moods[m]===1?'':'s')))))):h('section',{class:'ycard'},h('h2',{},'How your days felt'),h('p',{class:'sm'},'Check in in the evenings (from 8pm on My week) and your moods will show here, along with what made your best days.')))}
 // ---------- End-of-day check-in ----------
 // S.ci['YYYY-MM-DD'] = {m: mood 0 Rough / 1 Okay / 2 Great, n: optional note, d: slots done, t: slots in the day}
 // Shown from 20:00 for today; before 11:00 it asks about yesterday if that wasn't logged.
@@ -578,7 +652,7 @@ const{n,st,grace}=streak(),nt=nudgeFor(),any=NMS().some(x=>S.stars[x]),t=new Dat
 const ic=h('span',{class:'fl'+(st==='done'?' on':''),'aria-hidden':'true'});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2C12 6 7 8 7 14a5 5 0 0 0 10 0c0-2.5-1-4-2-5.5-.5 1.5-1.5 2-2.5 2C13.5 8 13 5 12 2z" fill="#F26B38"/><path d="M12 12c-1.5 1.8-2.5 2.8-2.5 4.3a2.5 2.5 0 0 0 5 0c0-1.5-1-2.5-2.5-4.3z" fill="#FFC857"/></svg>';
 const msg=!any?'Choose the tasks you want a streak for':st==='done'?'Starred tasks done. See you tomorrow!':st==='rest'?'Rest day: your streak is safe':grace?'You missed a day, so your streak is on hold. Finish today’s starred tasks to keep it':n?'Finish today’s starred tasks to keep it going':'Tick off today’s starred tasks to start one';
 e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:'')),h('button',{type:'button',class:'lnk sil',onclick:stkInfo},'How streaks work')))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,ciCard(),monRecap(),sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'Your weekly score and recap are ready. Take a few minutes to look back: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'See my week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null).filter(x=>x!=null))}
-const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
+const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
@@ -649,7 +723,7 @@ h('div',{class:'row'},h('span',{class:'sub',style:'margin:0'},'Copy '+D[i]+' to:
 h('div',{id:'rms',class:'sub','aria-live':'polite'},RMSG),
 listsEl(other),
 h('div',{class:'row'},h('button',{type:'button',onclick:()=>{location.hash='week'}},'Done, show my week'),h('button',{type:'button',class:'lnk',onclick:reset},'Start again from the starter routine')))}
-function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={routine:vRoutine,year:vYear,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
+function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const sl=(id,l,o)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id},o.map(x=>h('option',{value:x},x))));
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
