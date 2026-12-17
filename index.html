@@ -151,6 +151,17 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 @media (max-width:900px){.yw{grid-template-columns:1fr}.yw .cal,.dp{grid-column:1;grid-row:auto}.dp{position:static;max-height:none}}
 .nudge{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tt);color:var(--ti);border-radius:14px;padding:12px 16px;margin:0 0 16px;max-width:640px}
 .nudge b{display:block}
+.tdc{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:16px;padding:14px 16px;margin:0 0 16px;max-width:640px;display:flex;flex-direction:column;gap:10px}
+.tdc .tdt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tdc h2{margin:0;font-size:22px}.tdc .tdt p{margin:2px 0 0}
+.tdc .tdt .lnk{white-space:nowrap;flex:none;font-size:13px;min-height:32px;padding:0 10px}
+@media(max-width:520px){.tdc h2{font-size:19px}.tdc{padding:12px}}
+.tdc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tdc .twr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.tdc .twx{display:flex;align-items:center;gap:8px;font-weight:500}.tdc .twx .em{font-size:22px;line-height:1}
+.tdc .tpr{display:flex;align-items:center;gap:10px}
+.tdc .bar1{flex:1;height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.tdc .bar1 i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.tdc .tloc{display:flex;flex-wrap:wrap;gap:8px}.tdc .tloc input{flex:1 1 200px;min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
 .nudge.ci{flex-direction:column;align-items:stretch;gap:10px}
 .ci .cih span{display:block}
 .ci .cio{display:flex;flex-wrap:wrap;gap:6px}
@@ -212,6 +223,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 <div><h1>My week</h1><p>Fixed points stay put. Open slots draw from your own lists, so no two weeks have to look the same.</p></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#routine" class="nb">Edit my routine</a><button type="button" id="exp">Export backup</button><div class="wsw"><button type="button" class="pri" id="nw" aria-haspopup="true" aria-expanded="false" aria-controls="wm">This week ▾</button><div id="wm" hidden></div></div></div>
 </div>
+<div id="today"></div>
 <div id="stk"></div>
 <div id="sum"></div>
 <div id="grid"></div>
@@ -343,7 +355,7 @@ const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.targ
 ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,AWAY(st.v)?h('button',{type:'button',onclick:awayPop},'Plan it'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
 return h('div',{class:'slot '+(fl?(PPL.includes(st.v)?'ppl':'flex'):'fix')+(st.x?' done':'')},top,ctl)}
 function render(){
-renderStk();wm();
+renderToday();renderStk();wm();
 const WD=wkDates(WO),cw=WO===0,hs=WO<0?S.hist[tkey(WD[0])]:null;
 const c=cnt();let tot=0,dn=0;S.d.forEach(d=>d.forEach(s=>{tot++;dn+=s.x?1:0}));
 const over=Object.keys(c).filter(k=>c[k]>S.cap&&!EX.includes(k));
@@ -408,6 +420,65 @@ else if(/friends|parents/.test(l))t='“'+a.lb+'” is still open. Even a quick 
 else if(/driving/.test(l))t='Your driving range session is still open. Even a small bucket of balls counts.';
 else t='“'+a.lb+'” is still waiting for a tick. A small version beats skipping it.';
 return{j:a.j,t:t+more,wo}}
+// ---------- Today card ----------
+// A glance at today: what's next, dinner, streak, calendar events and the weather (with a rain tip for outdoor plans).
+const OUTDOOR=/\b(run|walk|cycl|bike|ride|driving range|golf|football|tennis|park|hike|jog)/i;
+const WXK='planitpro-wx',TDK='planitpro-today-hidden';
+let WX=null,WXB=false,TDE=false;
+try{WX=JSON.parse(localStorage.getItem(WXK)||'null')}catch(e){}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function wxDesc(c){return c===0?['☀️','Clear']:c<=3?['⛅','Partly cloudy']:c<=48?['🌫️','Foggy']:c<=57?['🌦️','Drizzle']:c<=67?['🌧️','Rain']:c<=77?['❄️','Snow']:c<=82?['🌦️','Showers']:c<=86?['🌨️','Snow showers']:['⛈️','Thunderstorms']}
+// Weather from Open-Meteo (free, no key). The town or postcode people already use for "Find nearby" is turned
+// into coordinates (UK postcodes via postcodes.io), then today's forecast is cached on this device for an hour.
+async function wxLoad(force){const q=(S.loc||'').trim(),tk=tkey(new Date());
+if(!q){if(WX){WX=null;try{localStorage.removeItem(WXK)}catch(e){}}return}
+if(!force&&WX&&WX.q===q&&WX.day===tk&&Date.now()-WX.at<3600e3)return;if(WXB)return;WXB=true;
+try{let lat,lon,place;
+if(WX&&WX.q===q&&WX.lat!=null){lat=WX.lat;lon=WX.lon;place=WX.place}
+else if(/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(q)){const r=await (await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(q))).json();if(!r.result)throw 0;lat=r.result.latitude;lon=r.result.longitude;place=r.result.admin_district||q.toUpperCase()}
+else{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();const g=r.results&&r.results[0];if(!g)throw 0;lat=g.latitude;lon=g.longitude;place=g.name}
+const f=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=precipitation_probability&timezone=auto&forecast_days=1')).json();
+if(!f.daily)throw 0;WX={q,lat,lon,place,day:tk,at:Date.now(),code:f.daily.weather_code[0],hi:Math.round(f.daily.temperature_2m_max[0]),lo:Math.round(f.daily.temperature_2m_min[0]),rain:f.daily.precipitation_probability_max[0],hr:(f.hourly&&f.hourly.precipitation_probability)||[]};
+lsSet(WXK,JSON.stringify(WX))}catch(e){WX={q,day:tk,at:Date.now(),err:1}}
+WXB=false;renderToday()}
+function rainFrom(){if(!WX||!WX.hr||!WX.hr.length)return null;const h0=new Date().getHours();for(let x=h0;x<24;x++)if((WX.hr[x]||0)>=60)return x;return null}
+function renderToday(){const e=$('today');if(!e)return;const t=new Date(),tk=tkey(t);
+if(WO!==0||!(S.rset||S.setup)||lsGet(TDK)===tk){e.replaceChildren();return}
+wxLoad();
+const i=ti(),now=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+const sl=S.r[i].map((s,j)=>({s,j,v:S.d[i][j].v,x:S.d[i][j].x,lb:s.p&&S.d[i][j].v?S.d[i][j].v:s.n}));
+const dn=sl.filter(o=>o.x).length,nx=sl.find(o=>!o.x&&o.s.t>=now),late=sl.filter(o=>!o.x&&o.s.t<now);
+const hr=t.getHours(),nm=USER&&USER.displayName?USER.displayName.split(' ')[0]:'';
+const hi=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+(nm?', '+nm:'');
+const L=[],li=(lb,tx)=>L.push(h('li',{},h('b',{},lb),' ',tx));
+if(nx)li('Next:',nx.s.t+' '+nx.lb+(late.length?' (and '+late.length+' earlier still to tick)':''));
+else if(sl.length&&dn===sl.length)li('Done:','everything on today’s plan is ticked. Nice work!');
+else if(late.length)li('Still to tick:',late.slice(0,3).map(o=>o.lb).join(', ')+(late.length>3?' and '+(late.length-3)+' more':''));
+const flex=sl.filter(o=>o.s.p&&o.v);if(flex.length)li('Today’s picks:',flex.map(o=>o.v+' at '+o.s.t).join(', '));
+const ab=D[i].slice(0,3).toLowerCase(),md=S.meal&&Array.isArray(S.meal.days)?S.meal.days.find(d=>String(d.day||'').toLowerCase().startsWith(ab)):null;
+if(md&&md.dinner)li('Dinner:',md.dinner);
+const ev=(rd(tk).ev||[]).slice().sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99'));if(ev.length)li('Also today:',ev.map(x=>(x.t?x.t+' ':'')+x.n).join(', '));
+if(rd(tk).away)li('Rest or away:','take it easy, your streak is safe today.');
+else{const st=sl.filter(o=>S.stars[o.s.n]),left=st.filter(o=>!o.x);const{n}=streak();
+if(st.length)li('Streak:',left.length?left.length+' starred task'+(left.length>1?'s':'')+' left'+(n?' to keep your '+n+'-day streak':' to start a streak'):'today’s starred tasks are done 🔥')}
+// weather line and rain tip
+let wl=null;
+if(WX&&WX.q===(S.loc||'').trim()&&!WX.err&&WX.hi!=null){const[em,ds]=wxDesc(WX.code),rf=rainFrom();
+wl=h('div',{class:'twx'},h('span',{class:'em','aria-hidden':'true'},em),h('span',{},ds+(WX.place?' in '+WX.place:'')+', '+WX.hi+'° / '+WX.lo+'°'+(rf!=null?'. Rain likely from '+String(rf).padStart(2,'0')+':00':WX.rain>=30?'. '+WX.rain+'% chance of rain':'')));
+const out=rf!=null?sl.find(o=>!o.x&&OUTDOOR.test(o.lb)&&+o.s.t.slice(0,2)>=rf-1):null;
+if(out)li('Rain tip:','“'+out.lb+'” at '+out.s.t+' might get wet. Go earlier, or swap it for a swim or a quick home workout.')}
+const locEdit=()=>{const inp=h('input',{type:'text',class:'cin',value:S.loc||'',placeholder:'Town or postcode, e.g. Leeds or LS1 4AP','aria-label':'Your town or postcode for weather'});
+const sv=()=>{S.loc=inp.value.trim();TDE=false;WX=null;save();renderToday()};inp.onkeydown=ev=>{if(ev.key==='Enter')sv();if(ev.key==='Escape'){TDE=false;renderToday()}};
+setTimeout(()=>inp.focus(),0);return h('div',{class:'tloc'},inp,h('button',{type:'button',class:'pri',onclick:sv},'Save'),h('button',{type:'button',onclick:()=>{TDE=false;renderToday()}},'Cancel'))};
+const wrow=TDE?locEdit():wl?h('div',{class:'twr'},wl,h('button',{type:'button',class:'lnk',onclick:()=>{TDE=true;renderToday()}},'Change place')):
+S.loc&&WX&&WX.err&&WX.q===S.loc.trim()?h('div',{class:'twr'},h('span',{class:'sm'},'Couldn’t find the weather for “'+S.loc+'”.'),h('button',{type:'button',class:'lnk',onclick:()=>{TDE=true;renderToday()}},'Change place')):
+!S.loc?h('div',{class:'twr'},h('button',{type:'button',class:'lnk',onclick:()=>{TDE=true;renderToday()}},'Add your town to see the weather')):null;
+const pct=sl.length?Math.round(dn/sl.length*100):0;
+e.replaceChildren(h('section',{class:'tdc','aria-labelledby':'tdh'},
+h('div',{class:'tdt'},h('div',{},h('h2',{id:'tdh'},hi),h('p',{class:'sm'},t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))),h('button',{type:'button',class:'lnk',onclick:()=>{lsSet(TDK,tk);renderToday()}},'Hide for today')),
+wrow,
+sl.length?h('div',{class:'tpr'},h('div',{class:'bar1',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(sl.length),'aria-valuenow':String(dn),'aria-label':'Today’s progress'},h('i',{style:'width:'+pct+'%'})),h('span',{class:'sm'},dn+' of '+sl.length+' done today')):null,
+L.length?h('ul',{},L):h('p',{class:'sm'},'Nothing planned today. Enjoy it!')))}
 // ---------- End-of-day check-in ----------
 // S.ci['YYYY-MM-DD'] = {m: mood 0 Rough / 1 Okay / 2 Great, n: optional note, d: slots done, t: slots in the day}
 // Shown from 20:00 for today; before 11:00 it asks about yesterday if that wasn't logged.
@@ -623,7 +694,7 @@ try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
 if(!flag(SIGNED)){const want=location.hash.slice(1);if(V.some(v=>v[0]===want)&&want!=='signin')NEXT=want;history.replaceState(null,'','#signin');LAND=true}
 roll();render();go();fbInit()}
 let lastD=tkey(new Date());
-function tick(){const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
+function tick(){const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk,#today')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
 init();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 </script>
 </body>
