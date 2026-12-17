@@ -484,6 +484,29 @@ pt('Miss a day? You get one free pass.','If you miss a day, your streak is kept,
 pt('We’ll give you a nudge.','If it’s late and something’s still unticked, you’ll get a gentle reminder. Often a smaller version still counts, like a short walk or a quick home workout.')),
 h('p',{},'You can change your streak tasks any time.'),h('div',{class:'acts'},ok));
 const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);ok.focus()}
+// Year calendar: an event mentioning "holiday" asks when they're back, then marks the days away and adds a "Back from holiday" event
+const HOL=v=>/holiday/i.test(v||'');
+function holPop(k,n){const prev=document.activeElement,d0=dstr(k),kOf=d=>dk(d.getFullYear(),d.getMonth(),d.getDate()),plus=c=>new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+c,12);
+const close=()=>{ov.remove();document.removeEventListener('keydown',key);const e=$('evn');if(e)e.focus();else if(prev&&prev.focus)try{prev.focus()}catch(e){}};
+const key=e=>{if(e.key==='Escape')close()};
+const dt=h('input',{id:'hbd',type:'date',min:kOf(plus(1)),max:kOf(plus(90)),value:kOf(plus(7))});
+const tm=h('input',{id:'hbt',type:'time'});
+const aw=h('input',{type:'checkbox',id:'hba',checked:true});
+const msg=h('p',{class:'sm',role:'status','aria-live':'polite',style:'margin:0'});
+const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const upd=()=>{const b=dt.value&&dstr(dt.value),c=b?Math.round((b-d0)/864e5):0;msg.textContent=b&&c>0?'That’s '+c+(c===1?' night':' nights')+' away, back on '+fmt(b)+'.':'Pick a date after the day you leave.'};
+dt.oninput=upd;
+const ok=h('button',{type:'button',class:'pri',onclick:()=>{if(!dt.value)return;const b=dstr(dt.value),c=Math.round((b-d0)/864e5);if(!(c>0)||c>90){upd();dt.focus();return}
+const z=wr(dt.value);if(!z.ev.some(e=>/back from holiday/i.test(e.n)))z.ev.push({t:tm.value,n:'Back from holiday'});
+if(aw.checked)for(let i=0;i<=c;i++)wr(kOf(plus(i))).away=1;
+if(!/until|back/i.test(n)){const y=wr(k),e=y.ev.find(e=>e.n===n);if(e)e.n=n+' (back '+b.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+')'}
+if(aw.checked&&kOf(new Date())>=k)mark();save();render();other();close()}},'Save');
+const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'hbh'},h('h2',{id:'hbh'},'🌴 Enjoy your holiday! When are you back?'),
+h('p',{},'Leaving '+fmt(d0)+'. Tell us when you’re home and we’ll put it in your calendar.'),
+h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'hbd'},'Arriving back on'),dt),h('div',{class:'f'},h('label',{for:'hbt'},'Arrival time (optional)'),tm)),msg,
+h('div',{class:'pki'},aw,h('label',{for:'hba'},'Mark these days as away, so your streak is safe while you’re gone')),
+h('div',{class:'acts'},ok,h('button',{type:'button',onclick:close},'Not now')));
+const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);upd();dt.focus()}
 function openPk(){const cur=NMS().filter(n=>S.stars[n]);PKD=new Set(cur.length?cur:SUG());PK=true;$('stk').replaceChildren();renderStk()}
 function nudgeFor(){const i=ti(),L=[];S.r[i].forEach((x,j)=>{if(S.stars[x.n]&&!S.d[i][j].x){const v=S.d[i][j].v;L.push({j,lb:x.p&&v?v:x.n})}});
 if(!L.length)return null;const a=L[0],l=a.lb.toLowerCase(),more=L.length>1?' ('+(L.length-1)+' more after that.)':'';let t,wo=false;
@@ -690,7 +713,7 @@ const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false'
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
 function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD)closeDay()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
 // ---------- sign in ----------
 let AM='in';
 const BADPW='That email and password don’t match. Check them and try again.',GCLOSED='Google sign-in was closed before it finished.';
@@ -781,7 +804,7 @@ return h('div',{class:'pr2'},h('span',{},h('b',{},x.t),' '+star+nm,inWk?h('span'
 const pnote=h('p',{class:'sm'},isT?'Tick tasks here or on My week.':inWk?'Ticks for other days this week are shown here, and changed on My week.':'This is your weekly routine for '+D[i]+'s. Ticks only apply to the current week.');
 const evs=(y.ev||[]).map((e,ix)=>({t:e.t,n:e.n,ix})).sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99'));
 const evl=evs.map(e=>h('div',{class:'li'},h('label',{},(e.t?e.t+' ':'')+e.n),h('button',{type:'button','aria-label':'Remove '+e.n,onclick:()=>{wr(k).ev.splice(e.ix,1);tidy(k);save();other()}},'Remove')));
-const addEv=()=>{const n=$('evn').value.trim();if(!n)return;wr(k).ev.push({t:$('evt').value,n});save();other()};
+const addEv=()=>{const n=$('evn').value.trim();if(!n)return;wr(k).ev.push({t:$('evt').value,n});save();other();if(HOL(n))holPop(k,n)};
 const evf=h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'evt'},'Time (optional)'),h('input',{id:'evt',type:'time'})),h('div',{class:'f',style:'flex:1 1 140px'},h('label',{for:'evn'},'Event'),h('input',{id:'evn',type:'text',maxlength:80,placeholder:'For example, dentist',onkeydown:e=>{if(e.key==='Enter')addEv()}})),h('button',{type:'button',class:'pri',onclick:addEv},'Add event'));
 const its=(y.items||[]).map((it,ix)=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('div',{class:'li'},h('label',{},(e?e.t:it.t)+(e?'':' (no longer saved)')),h('button',{type:'button',disabled:!e,onclick:()=>{keepK(it.k);KD[it.k].set(cp(e.d));save();location.hash=it.k}},'Open'),h('button',{type:'button','aria-label':'Remove '+it.t+' from this day',onclick:()=>{wr(k).items.splice(ix,1);tidy(k);save();other()}},'Remove'))});
 const kinds=[['workout','Workouts'],['meals','Meal plans'],['shopping','Shopping lists']].filter(([kk])=>S.saved[kk].length);
