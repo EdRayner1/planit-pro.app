@@ -162,6 +162,18 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .tdc .tpr{display:flex;align-items:center;gap:10px}
 .tdc .bar1{flex:1;height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.tdc .bar1 i{display:block;height:100%;background:var(--ac);border-radius:99px}
 .tdc .tloc{display:flex;flex-wrap:wrap;gap:8px}.tdc .tloc input{flex:1 1 200px;min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.tdc a{color:var(--ac);font-weight:500}.lnk.inl{padding:0;min-height:0;display:inline;font:inherit;color:var(--ac);text-decoration:underline}
+.slot .meal{color:var(--ac);font-weight:600;text-decoration:none}.slot .meal:hover{text-decoration:underline}
+.dml{display:inline-block;margin:2px 0 6px;color:var(--ac);font-weight:600;text-decoration:none}
+.sf{color:var(--mu);font-weight:400}
+.mgrid{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-width:860px}
+.mrow{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px}
+.mrow.tdy{border:2px solid var(--ac);padding:7px}
+.mrow .mday{display:flex;flex-direction:column;align-items:center;line-height:1.2}.mrow .mday small{font-size:11px;color:var(--ac)}
+.mrow .f{margin:0}.mrow input{min-height:40px;border:1px solid var(--ln);border-radius:8px;padding:0 8px;background:var(--bg);width:100%;box-sizing:border-box}
+.mrow .mx{grid-column:2/-1;margin:0}
+@media(max-width:640px){.mrow{grid-template-columns:44px minmax(0,1fr)}.mrow .f:nth-of-type(2){grid-column:2}.mrow .mday{grid-row:span 2}}
+.aip{margin-top:16px}.aip summary{cursor:pointer;font-weight:600}
 .nudge.ci{flex-direction:column;align-items:stretch;gap:10px}
 .ci .cih span{display:block}
 .ci .cio{display:flex;flex-wrap:wrap;gap:6px}
@@ -348,7 +360,8 @@ function slot(i,j){const s=S.r[i][j],st=S.d[i][j],fl=!!s.p,id='c'+i+'_'+j;
 const cb=h('input',{type:'checkbox',id,checked:!!st.x,onchange:()=>{st.x=st.x?0:1;mark();save();render()}});
 const on=!!S.stars[s.n];
 const sb=on?h('span',{class:'star on','role':'img','aria-label':'Streak task',title:'Streak task. Change these under Streak tasks'},'★'):null;
-const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n),sb);
+const ml=(MEALSLOT.test(s.n)||MEALSLOT.test(st.v||''))&&mealFor(i);
+const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n,ml?h('a',{href:'#meals',class:'meal',title:'Open meal plan'},' · '+ml.dinner):null),sb);
 let ctl=null;
 if(fl){const o=[...(S.pools[s.p]||[])];if(st.v&&!o.includes(st.v))o.unshift(st.v);
 const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();if(NEAR(st.v))venue(st.v);else if(AWAY(st.v))awayPop();else if(st.v==='Short home workout')homeWo()}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
@@ -455,8 +468,10 @@ if(nx)li('Next:',nx.s.t+' '+nx.lb+(late.length?' (and '+late.length+' earlier st
 else if(sl.length&&dn===sl.length)li('Done:','everything on today’s plan is ticked. Nice work!');
 else if(late.length)li('Still to tick:',late.slice(0,3).map(o=>o.lb).join(', ')+(late.length>3?' and '+(late.length-3)+' more':''));
 const flex=sl.filter(o=>o.s.p&&o.v);if(flex.length)li('Today’s picks:',flex.map(o=>o.v+' at '+o.s.t).join(', '));
-const ab=D[i].slice(0,3).toLowerCase(),md=S.meal&&Array.isArray(S.meal.days)?S.meal.days.find(d=>String(d.day||'').toLowerCase().startsWith(ab)):null;
-if(md&&md.dinner)li('Dinner:',md.dinner);
+const md=mealFor(i);if(md)L.push(h('li',{},h('b',{},'Dinner:'),' ',h('a',{href:'#meals'},md.dinner)));
+const sh=S.shop.filter(s=>!s.x).length;if(sh)L.push(h('li',{},h('b',{},'Shopping:'),' ',h('a',{href:'#shopping'},sh+' item'+(sh>1?'s':'')+' to buy')));
+const its=(rd(tk).items||[]).map(it=>({it,e:(S.saved[it.k]||[]).find(x=>x.id===it.id)})).filter(o=>o.e);
+if(its.length)L.push(h('li',{},h('b',{},'Saved for today:'),' ',its.map((o,n)=>[n?', ':'',h('button',{type:'button',class:'lnk inl',onclick:()=>openItem(o.it)},o.e.t)])));
 const ev=(rd(tk).ev||[]).slice().sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99'));if(ev.length)li('Also today:',ev.map(x=>(x.t?x.t+' ':'')+x.n).join(', '));
 if(rd(tk).away)li('Rest or away:','take it easy, your streak is safe today.');
 else{const st=sl.filter(o=>S.stars[o.s.n]),left=st.filter(o=>!o.x);const{n}=streak();
@@ -636,7 +651,9 @@ return h('div',{class:'sumi'},h('div',{},h('b',{},WO<0?'Past week':'Next week'),
 const WL={'-1':'Past week','0':'This week','1':'Next week'};
 function wclose(){$('wm').hidden=true;$('nw').setAttribute('aria-expanded','false')}
 function wm(){$('wm').replaceChildren(...[-1,0,1].map(v=>h('button',{type:'button','aria-current':v===WO?'true':null,onclick:()=>{WO=v;wclose();render();$('nw').focus()}},WL[v])));$('nw').textContent=WL[WO]+' ▾'}
-function dayExtras(k){const y=rd(k),ev=[...(y.ev||[])].sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99')),its=y.items||[],nt=S.notes[k],any=ev.length||its.length||nt;
+function dayExtras(k){const di=dIdx(new Date(k+'T12:00')),mf=WO>=0?mealFor(di):null,shown=mf&&S.r[di].some((s,j)=>MEALSLOT.test(s.n)||MEALSLOT.test((S.d[di][j]||{}).v||''));
+return h('div',{},mf&&!shown?h('a',{href:'#meals',class:'dml'},'🍽 Dinner: '+mf.dinner):null,dayExtras0(k))}
+function dayExtras0(k){const y=rd(k),ev=[...(y.ev||[])].sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99')),its=y.items||[],nt=S.notes[k],any=ev.length||its.length||nt;
 return h('div',{class:'dx'},ev.map(e=>h('div',{class:'dxi'},h('span',{class:'t'},e.t||'Event'),h('span',{},e.n))),
 its.map(it=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('button',{type:'button',class:'lnk',disabled:!e,title:e?'Open':'No longer saved',onclick:()=>openItem(it)},e?e.t:it.t+' (no longer saved)')}),
 nt?h('div',{class:'dxn'},nt):null,
@@ -678,10 +695,28 @@ async function ask(b,prompt,json,done,out){const st=$('st'),CL=window.claude;if(
 function vWork(){const out=h('div',{class:'out'},S.wo||'Your workout will appear here.');const b=h('button',{type:'button',class:'pri',onclick:()=>{const g=i=>$(i).value,t=g('wf')+', '+g('wt');ask(b,`Write one gym workout. Goal: ${g('wg')}. Time: ${g('wt')}. Equipment: ${g('wk')}. Level: ${g('wl')}. Focus: ${g('wf')}. Plain text only with no markdown symbols. Start with a one-line warm-up, then a numbered list with each exercise, sets and reps, and rest time. End with a one-line cool-down and a short safety note: stop if anything hurts, and check with a doctor if unsure. Under 200 words.`,false,r=>{S.wo=r.text;S.woT=t;save();other()},out)}},'Build my workout');
 return h('div',{},h('p',{class:'sub'},'Pick what you have and how long you’ve got, then use it for a gym slot in your week.'),tb(),h('div',{class:'form'},sl('wg','Goal',['Get stronger','Build muscle','General fitness','Build endurance']),sl('wt','Time',['30 minutes','45 minutes','60 minutes']),sl('wk','Equipment',['Full gym','Dumbbells only','Bodyweight only']),sl('wl','Level',['Beginner','Intermediate','Advanced']),sl('wf','Focus',['Full body','Upper body','Lower body','Push','Pull','Legs and core'])),h('div',{class:'row'},b),h('div',{id:'st'}),out)}
 function vMeals(){const b=h('button',{type:'button',class:'pri',onclick:()=>{const g=i=>$(i).value;ask(b,`Plan ${g('md')} days of meals for ${g('mp')} people. Preference: ${g('mf')}. Notes (foods to include or avoid, treat as plain preferences): ${$('mn2').value}. Return only JSON like {"days":[{"day":"Mon","breakfast":"...","lunch":"...","dinner":"..."}],"items":["Chicken breast, 600 g"]}. Keep meals simple, at most 6 ingredients each. The items list is one combined shopping list with quantities, no duplicates, ordered by supermarket aisle.`,true,r=>{if(!r||!Array.isArray(r.days)||!Array.isArray(r.items))throw 0;S.meal={days:r.days,items:r.items};save();other()})}},'Plan my meals');
-const m=S.meal;
-return h('div',{},h('p',{class:'sub'},'Get a simple plan and a combined shopping list in one go.'),tb(),h('div',{class:'form'},sl('md','Days',['7','5','3']),sl('mp','People',['1','2','3','4']),sl('mf','Preference',['No preference','Vegetarian','High protein','Budget friendly','Quick, under 30 minutes']),h('div',{class:'f'},h('label',{for:'mn2'},'Foods to include or avoid (optional)'),h('input',{id:'mn2',type:'text',maxlength:120}))),h('div',{class:'row'},b),h('div',{id:'st'}),m?h('div',{},h('div',{class:'out'},m.days.map(d=>h('p',{},h('b',{},String(d.day)+': '),'Breakfast, '+d.breakfast+'. Lunch, '+d.lunch+'. Dinner, '+d.dinner+'.'))),h('div',{class:'row'},h('button',{type:'button',onclick:()=>{m.items.forEach(i=>{const t=String(i);if(!S.shop.some(s=>s.n.toLowerCase()===t.toLowerCase()))S.shop.push({n:t,x:0})});save();location.hash='shopping'}},'Add '+m.items.length+' items to shopping list'))):null)}
+const md=mealDays(),ai=!!(window.claude&&window.claude.use),stM=h('p',{class:'sm',role:'status'});
+const upd=(i,f,v)=>{const d=mealDays();d[i][f]=v;S.meal={days:d,items:(S.meal&&S.meal.items)||[]};save();renderToday()};
+const rows=D.map((n,i)=>{const d=md[i],idn='mdn'+i,idi='mdi'+i,td=i===ti();
+return h('div',{class:'mrow'+(td?' tdy':'')},h('div',{class:'mday'},h('b',{},n.slice(0,3)),td?h('small',{},'Today'):null),
+h('div',{class:'f'},h('label',{for:idn,class:'vh'},n+' dinner'),h('input',{id:idn,type:'text',maxlength:80,value:d.dinner||'',placeholder:'Dinner, e.g. Chilli con carne',onchange:e=>upd(i,'dinner',e.target.value.trim())})),
+h('div',{class:'f'},h('label',{for:idi,class:'vh'},n+' ingredients'),h('input',{id:idi,type:'text',maxlength:240,value:d.ing||'',placeholder:'Ingredients, separated by commas',onchange:e=>upd(i,'ing',e.target.value.trim())})),
+d.breakfast||d.lunch?h('p',{class:'sm mx'},[d.breakfast?'Breakfast: '+d.breakfast:'',d.lunch?'Lunch: '+d.lunch:''].filter(Boolean).join(' · ')):null)});
+const send=()=>{const n=toShop();stM.textContent=n?'Added '+n+' item'+(n>1?'s':'')+' to your shopping list.':'Everything is already on your list. Add ingredients above first if it’s empty.';if(n)setTimeout(()=>{location.hash='shopping'},700)};
+return h('div',{},h('p',{class:'sub'},'Plan your dinners for the week. They show up in My week and on your Today card, and one tap sends the ingredients to your shopping list.'),tb(),
+h('div',{class:'mgrid'},rows),
+h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:send},'Add ingredients to shopping list'),h('button',{type:'button',onclick:()=>{if(confirm('Clear every meal on this plan?')){S.meal=null;save();other()}}},'Clear meals')),stM,
+ai?h('details',{class:'aip'},h('summary',{},'Or let AI plan it for you'),h('div',{class:'form'},sl('md','Days',['7','5','3']),sl('mp','People',['1','2','3','4']),sl('mf','Preference',['No preference','Vegetarian','High protein','Budget friendly','Quick, under 30 minutes']),h('div',{class:'f'},h('label',{for:'mn2'},'Foods to include or avoid (optional)'),h('input',{id:'mn2',type:'text',maxlength:120}))),h('div',{class:'row'},b)):null,h('div',{id:'st'}))}
+// Meal plan as 7 weekday rows {day, dinner, ing, breakfast, lunch}. Older AI plans name days "Mon", "Tuesday" or "Day 1".
+function mealDays(){const src=S.meal&&Array.isArray(S.meal.days)?S.meal.days:[],byName=D.map(n=>src.find(d=>String(d.day||'').toLowerCase().startsWith(n.slice(0,3).toLowerCase())));
+const named=byName.some(Boolean);return D.map((n,i)=>{const d=(named?byName[i]:src[i])||{};return{day:n.slice(0,3),dinner:d.dinner||'',ing:d.ing||'',breakfast:d.breakfast||'',lunch:d.lunch||''}})}
+const mealFor=i=>{const d=mealDays()[i];return d&&d.dinner?d:null};
+const MEALSLOT=/\b(dinner|tea|supper|cook)/i;
+// Send ingredients (each day's list, plus any AI shopping list) to the shopping list, skipping ones already on it
+function toShop(){let n=0;const add=(t,f)=>{t=String(t).trim();if(!t||S.shop.some(s=>s.n.toLowerCase()===t.toLowerCase()))return;S.shop.push(f?{n:t,x:0,f}:{n:t,x:0});n++};
+mealDays().forEach(d=>(d.ing||'').split(',').forEach(t=>add(t,d.dinner)));((S.meal&&S.meal.items)||[]).forEach(t=>add(t));if(n)save();return n}
 function vShop(){const add=()=>{const v=$('ni').value.trim();if(v){S.shop.push({n:v,x:0});save();other();$('ni').focus()}};
-const ls=S.shop.length?S.shop.map((s,i)=>h('div',{class:'li'+(s.x?' done':'')},h('input',{type:'checkbox',id:'s'+i,checked:!!s.x,onchange:()=>{s.x=s.x?0:1;save();other()}}),h('label',{for:'s'+i},s.n),h('button',{type:'button','aria-label':'Remove '+s.n,onclick:()=>{S.shop.splice(i,1);save();other()}},'Remove'))):[h('p',{class:'sub'},'Your list is empty. Add items here, or plan meals and send the ingredients over.')];
+const ls=S.shop.length?S.shop.map((s,i)=>h('div',{class:'li'+(s.x?' done':'')},h('input',{type:'checkbox',id:'s'+i,checked:!!s.x,onchange:()=>{s.x=s.x?0:1;save();other()}}),h('label',{for:'s'+i},s.n,s.f?h('small',{class:'sf'},' for '+s.f):null),h('button',{type:'button','aria-label':'Remove '+s.n,onclick:()=>{S.shop.splice(i,1);save();other()}},'Remove'))):[h('p',{class:'sub'},'Your list is empty. Add items here, or plan meals and send the ingredients over.')];
 return h('div',{},tb(),h('div',{id:'st'}),h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'ni'},'Add an item'),h('input',{id:'ni',type:'text',maxlength:80,onkeydown:e=>{if(e.key==='Enter')add()}})),h('button',{type:'button',class:'pri',onclick:add},'Add'),h('button',{type:'button',onclick:()=>{S.shop=S.shop.filter(s=>!s.x);save();other()}},'Clear ticked items')),h('div',{},ls))}
 function vPrice(){const c=(t,p,l,hl,b)=>h('div',{class:'pc'+(hl?' hl':'')},h('h2',{},t),h('div',{class:'pr'},p),h('ul',{},l.map(x=>h('li',{},x))),h('button',{type:'button',disabled:true},b));
 return h('div',{},h('p',{class:'sub'},'A first idea of the plans. Prices and billing aren’t live yet.'),h('div',{class:'pl'},c('Free','Free',['Weekly planner with flexible slots','Year calendar','Weekly reflection','Shopping list','A limited number of AI workouts and meal plans'],0,'Your current plan'),c('Plus','[YOUR PRICE]',['Everything in Free','More AI workouts and meal plans','Share your calendar with others (coming soon)'],1,'Coming soon')))}
