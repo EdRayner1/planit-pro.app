@@ -174,6 +174,14 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .mrow .mx{grid-column:2/-1;margin:0}
 @media(max-width:640px){.mrow{grid-template-columns:44px minmax(0,1fr)}.mrow .f:nth-of-type(2){grid-column:2}.mrow .mday{grid-row:span 2}}
 .aip{margin-top:16px}.aip summary{cursor:pointer;font-weight:600}
+.rcp{background:var(--sf);border:1px solid var(--ln);border-top:4px solid var(--ac);border-radius:16px;padding:16px;margin:12px 0 16px;max-width:640px;display:flex;flex-direction:column;gap:10px}
+.rcp .rct{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rcp h2{margin:2px 0 0;font-size:24px}.rcp .rct p{margin:0}
+.rcp .rsc{font-size:44px;font-weight:800;color:var(--ac);line-height:1}
+.rcp .rtr{margin:0;font-weight:600}
+.rcp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.rcp .row{margin:0}
+.wsc{color:var(--ac);font-weight:600}
 .nudge.ci{flex-direction:column;align-items:stretch;gap:10px}
 .ci .cih span{display:block}
 .ci .cio{display:flex;flex-wrap:wrap;gap:6px}
@@ -373,7 +381,7 @@ const WD=wkDates(WO),cw=WO===0,hs=WO<0?S.hist[tkey(WD[0])]:null;
 const c=cnt();let tot=0,dn=0;S.d.forEach(d=>d.forEach(s=>{tot++;dn+=s.x?1:0}));
 const over=Object.keys(c).filter(k=>c[k]>S.cap&&!EX.includes(k));
 const setupNudge=cw&&!S.rset?h('div',{class:'nudge',role:'region','aria-label':'Set up your routine'},h('div',{},h('b',{},'Make this week yours'),h('span',{},'Is this routine right for you? Set your own times and activities for each day.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:()=>{location.hash='routine'}},'Set up my routine'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rset=true;save();render()}},'It’s fine as it is'))):null;
-$('sum').replaceChildren(setupNudge||'',!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',{},dn+' of '+tot),' done this week'),Object.keys(c).length?h('div',{},'Evenings: '+Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')):null,h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),over.length?h('div',{class:'warn'},over.map(k=>k+' is on '+c[k]+' evenings, over your limit of '+S.cap).join('. ')+'. Try Shuffle on one.'):null));
+$('sum').replaceChildren(setupNudge||'',!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',{},dn+' of '+tot),' done this week',tot?h('span',{class:'wsc',title:'Weekly score: the share of this week’s tasks you’ve ticked'},' · Score '+Math.round(dn/tot*100)+'%'):null),Object.keys(c).length?h('div',{},'Evenings: '+Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')):null,h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),over.length?h('div',{class:'warn'},over.map(k=>k+' is on '+c[k]+' evenings, over your limit of '+S.cap).join('. ')+'. Try Shuffle on one.'):null));
 const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'+(S.ci[k0]?' '+MOODS[S.ci[k0].m][0]:'')):S.ci[k0]?h('small',{title:'Checked in: '+MOODS[S.ci[k0].m][1]+(S.ci[k0].n?'. '+S.ci[k0].n:'')},MOODS[S.ci[k0].m][0]+' '+MOODS[S.ci[k0].m][1]):null),S.ci[k0]&&S.ci[k0].n?h('p',{class:'sub cinote'},'“'+S.ci[k0].n+'”'):null,rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,((hs&&hs.r)||S.r)[i].map((s,j)=>cw?slot(i,j):slotRO(i,j,hs)),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
 const tabs=h('div',{class:'dtabs wtabs',role:'group','aria-label':'Day to show'},D.map((n,i)=>{const td=cw&&i===ti();return h('button',{type:'button','aria-pressed':!WALL&&i===WDAY?'true':'false','aria-label':n+' '+WD[i].getDate()+(td?', today':''),class:td?'tdy':null,onclick:()=>{WALL=false;WDAY=i;render()}},n.slice(0,3),h('small',{},td?'Today':WD[i].getDate()))}),h('button',{type:'button','aria-pressed':WALL?'true':'false',class:'wall',onclick:()=>{WALL=true;render()}},'Whole week'));
 $('grid').replaceChildren(tabs,...(WALL?D.map((_,i)=>daySec(i)):[daySec(WDAY)]));
@@ -494,6 +502,51 @@ h('div',{class:'tdt'},h('div',{},h('h2',{id:'tdh'},hi),h('p',{class:'sm'},t.toLo
 wrow,
 sl.length?h('div',{class:'tpr'},h('div',{class:'bar1',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(sl.length),'aria-valuenow':String(dn),'aria-label':'Today’s progress'},h('i',{style:'width:'+pct+'%'})),h('span',{class:'sm'},dn+' of '+sl.length+' done today')):null,
 L.length?h('ul',{},L):h('p',{class:'sm'},'Nothing planned today. Enjoy it!')))}
+// ---------- Weekly score and recap ----------
+// wkStats(off): off 0 is this week (live ticks), negative is a past week from S.hist. Returns null if there's no data.
+function wkStats(off){const W=wkDates(off),mk=tkey(W[0]),cw=off===0,hs=off<0?S.hist&&S.hist[mk]:null;if(!cw&&!hs)return null;
+const r=cw?S.r:(hs.r||S.r),X=cw?S.d.map(d=>d.map(s=>s.x?1:0)):hs.x,V=cw?S.d.map(d=>d.map(s=>s.v)):(hs.v||[]);
+let tot=0,dn=0;const per=X.map((d,i)=>{const t=(d||[]).length,x=(d||[]).reduce((a,b)=>a+(b?1:0),0);tot+=t;dn+=x;return{i,t,x}});
+if(!tot)return null;const pct=Math.round(dn/tot*100);
+const best=per.filter(p=>p.t&&p.x).sort((a,b)=>b.x/b.t-a.x/a.t||b.x-a.x)[0];
+const act={};r.forEach((d,i)=>d.forEach((s,j)=>{const v=(V[i]||[])[j];if(s.p&&v&&(X[i]||[])[j]&&!/^free|rest/i.test(v))act[v]=(act[v]||0)+1}));
+const top=Object.entries(act).sort((a,b)=>b[1]-a[1]).slice(0,3);
+const tk=tkey(new Date());let sdays=0;if(NMS().some(x=>S.stars[x]))W.forEach(d=>{const k=tkey(d);if(k<=tk&&dstate(d,k===tk)==='done')sdays++});
+const moods=[0,0,0];let ci=0;W.forEach(d=>{const c=S.ci&&S.ci[tkey(d)];if(c){moods[c.m]++;ci++}});
+const prev=[];for(let o=off-1;o>=off-4;o--){const W2=wkDates(o),h2=S.hist&&S.hist[tkey(W2[0])];if(!h2)continue;let t=0,x=0;h2.x.forEach(d=>(d||[]).forEach(v=>{t++;x+=v?1:0}));if(t)prev.push(Math.round(x/t*100))}
+return{W,mk,pct,dn,tot,best,top,sdays,moods,ci,prev,label:pct>=90?'Outstanding week':pct>=75?'Strong week':pct>=50?'Solid week':pct>=25?'Getting going':cw?'Plenty of week left':'A fresh start next week'}}
+function trendTxt(s){if(!s.prev.length)return'';const last=s.prev[0],d=s.pct-last;
+if(s.prev.length>=2&&s.pct>Math.max(...s.prev))return'Your best in '+(s.prev.length+1)+' weeks 📈';
+return d>0?'Up '+d+' points on the week before 📈':d<0?'Down '+(-d)+' points on the week before':'Same as the week before'}
+function recapEl(off){const s=wkStats(off);if(!s)return null;const f=(d,o)=>d.toLocaleDateString('en-GB',o),tr=trendTxt(s);
+const L=[];const li=(b,t)=>L.push(h('li',{},h('b',{},b),' ',t));
+li('Done:',s.dn+' of '+s.tot+' tasks');
+if(s.sdays)li('Streak:',s.sdays+' day'+(s.sdays>1?'s':'')+' with every starred task done');
+if(s.best)li('Best day:',D[s.best.i]+' ('+s.best.x+' of '+s.best.t+')');
+if(s.top.length)li('Most done:',s.top.map(([k,v])=>k+' ×'+v).join(', '));
+if(s.ci)li('How it felt:',MOODS.map((m,i)=>s.moods[i]?m[0]+' '+s.moods[i]:'').filter(Boolean).join('  '));
+const msg=h('p',{class:'sm',role:'status'});
+return h('section',{class:'rcp','aria-labelledby':'rch'+off},h('div',{class:'rct'},h('div',{},h('p',{class:'sm'},off===0?'This week so far':'Week of '+f(s.W[0],{day:'numeric',month:'long'})),h('h2',{id:'rch'+off},s.label)),h('div',{class:'rsc','aria-label':'Weekly score '+s.pct+' percent'},s.pct+'%')),
+tr?h('p',{class:'rtr'},tr):null,h('ul',{},L),
+h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:()=>shareRecap(s,msg)},'Share my week')),msg)}
+// Draw the recap as a square image, then share it (phones) or download it (computers)
+function shareRecap(s,msg){const c=document.createElement('canvas'),Z=1080;c.width=Z;c.height=Z;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,Z,Z);g.addColorStop(0,'#0f4f47');g.addColorStop(1,'#12332f');x.fillStyle=g;x.fillRect(0,0,Z,Z);
+const ff='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',T=(t,y,sz,w,col,al)=>{x.font=(w||400)+' '+sz+'px '+ff;x.fillStyle=col||'#fff';x.textAlign=al||'left';x.fillText(t,al==='center'?Z/2:90,y)};
+const f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+T('MY WEEK ON PLANIT PRO',140,34,700,'#7fd8c9');T(f(s.W[0])+' to '+f(s.W[6]),190,34,400,'#cfe9e4');
+T(s.pct+'%',420,200,800,'#fff');T(s.label,500,56,700,'#fff');
+const tr=trendTxt(s).replace(/ 📈/,'');if(tr)T(tr,560,34,500,'#ffd27a');
+const rows=[s.dn+' of '+s.tot+' tasks done'];if(s.sdays)rows.push(s.sdays+' streak day'+(s.sdays>1?'s':''));if(s.top.length)rows.push('Most done: '+s.top.slice(0,2).map(([k,v])=>k+' ×'+v).join(', '));if(s.best)rows.push('Best day: '+D[s.best.i]);
+rows.slice(0,4).forEach((t,i)=>{x.fillStyle='rgba(255,255,255,.12)';x.fillRect(90,630+i*82,Z-180,64);T(t,674+i*82,34,500,'#fff')});
+T('planit-pro.app',Z-70,32,700,'#7fd8c9','center');
+c.toBlob(async b=>{if(!b){msg.textContent='Couldn’t make the image. Try again.';return}const file=new File([b],'my-week-planit-pro.png',{type:'image/png'});
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My week on Planit Pro',text:s.label+': '+s.pct+'% of my week done. Planned with planit-pro.app'});msg.textContent='';return}}catch(e){if(e&&e.name==='AbortError')return}
+const a=h('a',{href:URL.createObjectURL(b),download:'my-week-planit-pro.png'});document.body.append(a);a.click();a.remove();msg.textContent='Image saved to your downloads.'},'image/png')}
+// Monday (and Tuesday) prompt for last week's recap, until it has been opened or dismissed
+let MRH=false;
+function monRecap(){const t=new Date();if(MRH||![1,2].includes(t.getDay()))return null;const lm=tkey(wkDates(-1)[0]);if(S.rcs===lm)return null;const s=wkStats(-1);if(!s)return null;
+return h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Last week: '+s.pct+'%, '+s.label.toLowerCase()),h('span',{},(trendTxt(s)?trendTxt(s)+'. ':'')+'See your recap and share it.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=-1;location.hash='reflect'}},'See last week'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rcs=lm;save();renderStk()}},'Not now')))}
 // ---------- End-of-day check-in ----------
 // S.ci['YYYY-MM-DD'] = {m: mood 0 Rough / 1 Okay / 2 Great, n: optional note, d: slots done, t: slots in the day}
 // Shown from 20:00 for today; before 11:00 it asks about yesterday if that wasn't logged.
@@ -524,7 +577,7 @@ if(PK){if(!e.querySelector('.pk'))e.replaceChildren(pickEl());return}
 const{n,st,grace}=streak(),nt=nudgeFor(),any=NMS().some(x=>S.stars[x]),t=new Date(),late=st==='pend'&&(t.getHours()>22||(t.getHours()===22&&t.getMinutes()>=30)),sun=t.getDay()===0&&t.getHours()>=10&&SHID!==tkey(t)&&!Object.keys(S.refl[tkey(wkDates(0)[0])]||{}).length;
 const ic=h('span',{class:'fl'+(st==='done'?' on':''),'aria-hidden':'true'});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2C12 6 7 8 7 14a5 5 0 0 0 10 0c0-2.5-1-4-2-5.5-.5 1.5-1.5 2-2.5 2C13.5 8 13 5 12 2z" fill="#F26B38"/><path d="M12 12c-1.5 1.8-2.5 2.8-2.5 4.3a2.5 2.5 0 0 0 5 0c0-1.5-1-2.5-2.5-4.3z" fill="#FFC857"/></svg>';
 const msg=!any?'Choose the tasks you want a streak for':st==='done'?'Starred tasks done. See you tomorrow!':st==='rest'?'Rest day: your streak is safe':grace?'You missed a day, so your streak is on hold. Finish today’s starred tasks to keep it':n?'Finish today’s starred tasks to keep it going':'Tick off today’s starred tasks to start one';
-e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:'')),h('button',{type:'button',class:'lnk sil',onclick:stkInfo},'How streaks work')))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,ciCard(),sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'A few minutes to look back on your week: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null).filter(x=>x!=null))}
+e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:'')),h('button',{type:'button',class:'lnk sil',onclick:stkInfo},'How streaks work')))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,ciCard(),monRecap(),sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'Your weekly score and recap are ready. Take a few minutes to look back: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'See my week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null).filter(x=>x!=null))}
 const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
@@ -659,7 +712,8 @@ its.map(it=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('button'
 nt?h('div',{class:'dxn'},nt):null,
 h('button',{type:'button',class:'lnk',onclick:()=>{selD=k;yr=+k.slice(0,4);location.hash='year';setTimeout(()=>{const p=$('dp');if(p)p.focus()},80)}},any?'Edit this day':'Add to this day'))}
 let RW=0;
-function vRefl(){const W=wkDates(RW),mk=tkey(W[0]),r=S.refl[mk]||{},tk=tkey(new Date()),fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+function vRefl(){if(RW===-1){const lm=tkey(wkDates(-1)[0]);if(S.rcs!==lm){S.rcs=lm;save()}}
+const W=wkDates(RW),mk=tkey(W[0]),r=S.refl[mk]||{},tk=tkey(new Date()),fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 const title=fmt(W[0],{day:'numeric',month:'long'})+' to '+fmt(W[6],{day:'numeric',month:'long',year:'numeric'});
 let done=0,rest=0;W.forEach(d=>{const k=tkey(d);if(k>tk)return;const st=dstate(d,k===tk);if(st==='done')done++;else if(st==='rest')rest++});
 const any=NMS().some(x=>S.stars[x]),st=[];
@@ -671,7 +725,7 @@ const fld=(id,lab,kk)=>h('div',{class:'f'},h('label',{for:id},lab),h('textarea',
 return h('div',{},h('p',{class:'sub'},'A few minutes at the end of the week to see what worked and what to change. Your answers save when you click away.'),
 h('div',{class:'row'},h('button',{type:'button',onclick:()=>{RW--;other()}},'Previous week'),h('b',{},title),RW?h('button',{type:'button',onclick:()=>{RW=0;other()}},'This week'):null,h('button',{type:'button',disabled:RW>=1,onclick:()=>{RW++;other()}},'Next week')),
 RW>0?h('p',{class:'sub'},'This week hasn’t started yet, but you can jot down intentions.'):null,
-st.length?h('div',{class:'sumi'},st):null,
+(RW<=0&&recapEl(RW))||(st.length?h('div',{class:'sumi'},st):null),
 dn2.length?h('div',{},h('h2',{class:'sh'},'From your daily notes'),dn2.map(x=>h('div',{class:'li'},h('label',{},fmt(x.d,{weekday:'short',day:'numeric'})+': '+x.txt)))):null,
 h('div',{class:'rf'},fld('rw','What worked this week?','w'),fld('rd','What dragged?','d'),fld('rm','What do I want more of next week?','m'),fld('rn','Anything else?','n')),
 h('div',{id:'rps',class:'sm','aria-live':'polite',style:'margin-top:8px'}))}
