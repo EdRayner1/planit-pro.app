@@ -151,6 +151,15 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 @media (max-width:900px){.yw{grid-template-columns:1fr}.yw .cal,.dp{grid-column:1;grid-row:auto}.dp{position:static;max-height:none}}
 .nudge{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tt);color:var(--ti);border-radius:14px;padding:12px 16px;margin:0 0 16px;max-width:640px}
 .nudge b{display:block}
+.nudge.ci{flex-direction:column;align-items:stretch;gap:10px}
+.ci .cih span{display:block}
+.ci .cio{display:flex;flex-wrap:wrap;gap:6px}
+.ci .chip{min-height:34px;font-size:14px;padding:0 10px;border-radius:999px;background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
+.ci .cim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ci .cim button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;font-weight:600}
+.ci .cim .em{font-size:24px;line-height:1}
+.ci .cin{min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--sf);color:var(--ink);width:100%;box-sizing:border-box}
+.ci .ctl{justify-content:flex-end}
 .dtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
 .dtabs button{min-width:56px}
 .dtabs button[aria-pressed="true"]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
@@ -207,7 +216,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 <div id="sum"></div>
 <div id="grid"></div>
 <div id="pools"></div>
-<p class="note">Changes save automatically in this browser, and to your account when you’re signed in. Each new week starts automatically on Monday with fresh ticks, and your streak carries on. Past weeks keep their ticks for about three months so you can look back.</p>
+<p class="note">Changes save automatically in this browser, and to your account when you’re signed in. Each new week starts automatically on Monday with fresh ticks, and your streak carries on. Past weeks keep their ticks for a year so you can look back.</p>
 </div>
 <div id="v-other" hidden></div>
 </main>
@@ -233,10 +242,10 @@ const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.hist=r.hist||{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
@@ -340,7 +349,7 @@ const c=cnt();let tot=0,dn=0;S.d.forEach(d=>d.forEach(s=>{tot++;dn+=s.x?1:0}));
 const over=Object.keys(c).filter(k=>c[k]>S.cap&&!EX.includes(k));
 const setupNudge=cw&&!S.rset?h('div',{class:'nudge',role:'region','aria-label':'Set up your routine'},h('div',{},h('b',{},'Make this week yours'),h('span',{},'Is this routine right for you? Set your own times and activities for each day.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:()=>{location.hash='routine'}},'Set up my routine'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rset=true;save();render()}},'It’s fine as it is'))):null;
 $('sum').replaceChildren(setupNudge||'',!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',{},dn+' of '+tot),' done this week'),Object.keys(c).length?h('div',{},'Evenings: '+Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')):null,h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),over.length?h('div',{class:'warn'},over.map(k=>k+' is on '+c[k]+' evenings, over your limit of '+S.cap).join('. ')+'. Try Shuffle on one.'):null));
-const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'):null),rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,((hs&&hs.r)||S.r)[i].map((s,j)=>cw?slot(i,j):slotRO(i,j,hs)),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
+const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'+(S.ci[k0]?' '+MOODS[S.ci[k0].m][0]:'')):S.ci[k0]?h('small',{title:'Checked in: '+MOODS[S.ci[k0].m][1]+(S.ci[k0].n?'. '+S.ci[k0].n:'')},MOODS[S.ci[k0].m][0]+' '+MOODS[S.ci[k0].m][1]):null),S.ci[k0]&&S.ci[k0].n?h('p',{class:'sub cinote'},'“'+S.ci[k0].n+'”'):null,rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,((hs&&hs.r)||S.r)[i].map((s,j)=>cw?slot(i,j):slotRO(i,j,hs)),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
 const tabs=h('div',{class:'dtabs wtabs',role:'group','aria-label':'Day to show'},D.map((n,i)=>{const td=cw&&i===ti();return h('button',{type:'button','aria-pressed':!WALL&&i===WDAY?'true':'false','aria-label':n+' '+WD[i].getDate()+(td?', today':''),class:td?'tdy':null,onclick:()=>{WALL=false;WDAY=i;render()}},n.slice(0,3),h('small',{},td?'Today':WD[i].getDate()))}),h('button',{type:'button','aria-pressed':WALL?'true':'false',class:'wall',onclick:()=>{WALL=true;render()}},'Whole week'));
 $('grid').replaceChildren(tabs,...(WALL?D.map((_,i)=>daySec(i)):[daySec(WDAY)]));
 $('pools').replaceChildren(listsEl(render))}
@@ -360,7 +369,7 @@ for(let c=0;c<400;c++){d.setDate(d.getDate()-1);const x=dstate(d,false);if(x==='
 // grace: the most recent past day with starred tasks was missed, but the streak behind it carried on
 return{n,st,grace:g>=0&&n>g}}
 function mark(keep){const k=tkey(new Date()),s0=dstate(new Date(),true);if(s0==='rest')S.sd[k]=2;else if(s0==='done')S.sd[k]=1;else if(!keep)delete S.sd[k];const r=streak();if(r.n>S.best)S.best=r.n}
-function roll(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>12)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){S.wk=m;save()}mark(1)}
+function roll(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>53)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){S.wk=m;save()}mark(1)}
 let PK=false,PKD=new Set(),HID='',SHID='';
 const NMS=()=>[...new Set(S.r.flat().map(x=>x.n))];
 const SUG=()=>{const d=S.r.find(x=>x.length)||[];return[d[0],d.find(x=>x.p)].filter(Boolean).map(x=>x.n)};
@@ -399,6 +408,29 @@ else if(/friends|parents/.test(l))t='“'+a.lb+'” is still open. Even a quick 
 else if(/driving/.test(l))t='Your driving range session is still open. Even a small bucket of balls counts.';
 else t='“'+a.lb+'” is still waiting for a tick. A small version beats skipping it.';
 return{j:a.j,t:t+more,wo}}
+// ---------- End-of-day check-in ----------
+// S.ci['YYYY-MM-DD'] = {m: mood 0 Rough / 1 Okay / 2 Great, n: optional note, d: slots done, t: slots in the day}
+// Shown from 20:00 for today; before 11:00 it asks about yesterday if that wasn't logged.
+const MOODS=[['😴','Rough'],['🙂','Okay'],['🔥','Great']];
+let CIH='',CIJ='',CIN='';
+function dayTicks(dt){const i=dIdx(dt),mon=new Date(dt);mon.setDate(mon.getDate()-i);const mk=tkey(mon);
+if(mk===S.wk)return S.d[i].map(v=>v.x?1:0);const hs=S.hist&&S.hist[mk];return hs&&hs.x[i]?hs.x[i]:[]}
+function ciCard(){if(!(S.rset||S.setup))return null;const t=new Date(),hr=t.getHours();let dt,ev;
+if(hr>=20){dt=t;ev=true}else if(hr<11){dt=new Date(t);dt.setDate(t.getDate()-1);ev=false}else return null;
+const k=tkey(dt),lg=S.ci[k];
+if(CIJ===k&&lg)return h('div',{class:'nudge ci',role:'status'},h('div',{},h('b',{},(ev?'Today':'Yesterday')+' logged '+MOODS[lg.m][0]),h('span',{},'Thanks. These check-ins build your weekly recap and year in stats.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{CIJ='';delete S.ci[k];save();renderStk()}},'Change')));
+if(lg||CIH===k)return null;
+const x=dayTicks(dt),dn=x.reduce((a,b)=>a+b,0);if(!x.length)return null;
+const i=dIdx(dt),open=ev?S.r[i].map((s,j)=>({s,j})).filter(o=>!S.d[i][o.j].x):[];
+const note=h('input',{type:'text',class:'cin',maxlength:'140',placeholder:'One line about '+(ev?'today':'yesterday')+' (optional)','aria-label':'Note about '+(ev?'today':'yesterday'),value:CIN,oninput:e=>{CIN=e.target.value}});
+const pick=m=>{const xs=dayTicks(dt);S.ci[k]={m,n:note.value.trim(),d:xs.reduce((a,b)=>a+b,0),t:xs.length};
+const ks=Object.keys(S.ci).sort();while(ks.length>400)delete S.ci[ks.shift()];CIJ=k;CIN='';save();renderStk()};
+return h('div',{class:'nudge ci',role:'region','aria-label':'Check-in'},
+h('div',{class:'cih'},h('b',{},ev?'How did today go?':'How did yesterday go?'),h('span',{},dn+' of '+x.length+' done'+(ev&&open.length?'. Anything else you did?':'.'))),
+open.length?h('div',{class:'cio'},open.slice(0,8).map(o=>{const v=S.d[i][o.j].v,lb=o.s.p&&v?v:o.s.n;return h('button',{type:'button',class:'chip','aria-label':'Tick off '+lb,onclick:()=>{S.d[i][o.j].x=1;mark();save();render()}},'✓ '+lb)})):null,
+note,
+h('div',{class:'cim',role:'group','aria-label':'How did it go? Tap one to save'},MOODS.map(([em,lb],m)=>h('button',{type:'button',onclick:()=>pick(m)},h('span',{class:'em','aria-hidden':'true'},em),lb))),
+h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{CIH=k;renderStk()}},ev?'Not tonight':'Skip')))}
 function renderStk(){const e=$('stk');if(!e)return;
 if(!S.sinfo&&(S.rset||S.setup)&&cur==='week'&&!SIOPEN)setTimeout(()=>{if(!S.sinfo&&cur==='week')stkInfo()},300);
 if(!S.setup&&!PK&&S.rset){PK=true;PKD=new Set(SUG())}
@@ -406,7 +438,7 @@ if(PK){if(!e.querySelector('.pk'))e.replaceChildren(pickEl());return}
 const{n,st,grace}=streak(),nt=nudgeFor(),any=NMS().some(x=>S.stars[x]),t=new Date(),late=st==='pend'&&(t.getHours()>22||(t.getHours()===22&&t.getMinutes()>=30)),sun=t.getDay()===0&&t.getHours()>=10&&SHID!==tkey(t)&&!Object.keys(S.refl[tkey(wkDates(0)[0])]||{}).length;
 const ic=h('span',{class:'fl'+(st==='done'?' on':''),'aria-hidden':'true'});ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2C12 6 7 8 7 14a5 5 0 0 0 10 0c0-2.5-1-4-2-5.5-.5 1.5-1.5 2-2.5 2C13.5 8 13 5 12 2z" fill="#F26B38"/><path d="M12 12c-1.5 1.8-2.5 2.8-2.5 4.3a2.5 2.5 0 0 0 5 0c0-1.5-1-2.5-2.5-4.3z" fill="#FFC857"/></svg>';
 const msg=!any?'Choose the tasks you want a streak for':st==='done'?'Starred tasks done. See you tomorrow!':st==='rest'?'Rest day: your streak is safe':grace?'You missed a day, so your streak is on hold. Finish today’s starred tasks to keep it':n?'Finish today’s starred tasks to keep it going':'Tick off today’s starred tasks to start one';
-e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:'')),h('button',{type:'button',class:'lnk sil',onclick:stkInfo},'How streaks work')))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'A few minutes to look back on your week: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null).filter(x=>x!=null))}
+e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?'':' off')},ic,h('div',{},h('b',{},n?'Streak: '+n+(n===1?' day':' days'):'No streak yet'),h('div',{class:'sm'},msg+(S.best>1?' · Best: '+S.best:'')),h('button',{type:'button',class:'lnk sil',onclick:stkInfo},'How streaks work')))),late&&HID!==tkey(t)?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'A gentle nudge'),h('span',{},nt?nt.t+(n?' It keeps your '+n+'-day streak going.':''):'')),h('div',{class:'ctl'},nt?h('button',{type:'button',class:'lnk',onclick:()=>{S.d[ti()][nt.j].x=1;mark();save();render()}},'Tick it off'):null,nt&&nt.wo?h('button',{type:'button',class:'lnk',onclick:()=>{PD=tkey(new Date());location.hash='workout'}},'Quick home workout'):null,h('button',{type:'button',class:'lnk',onclick:()=>{HID=tkey(new Date());renderStk()}},'Not tonight'))):null,ciCard(),sun?h('div',{class:'nudge',role:'status'},h('div',{},h('b',{},'Sunday check-in'),h('span',{},'A few minutes to look back on your week: what worked, what dragged, and what you want more of next week.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),h('button',{type:'button',class:'lnk',onclick:()=>{SHID=tkey(new Date());renderStk()}},'Not now'))):null).filter(x=>x!=null))}
 const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
@@ -591,7 +623,7 @@ try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
 if(!flag(SIGNED)){const want=location.hash.slice(1);if(V.some(v=>v[0]===want)&&want!=='signin')NEXT=want;history.replaceState(null,'','#signin');LAND=true}
 roll();render();go();fbInit()}
 let lastD=tkey(new Date());
-function tick(){const t=tkey(new Date());if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
+function tick(){const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
 init();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 </script>
 </body>
