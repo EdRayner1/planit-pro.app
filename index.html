@@ -242,7 +242,9 @@ async function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return;const uid=US
 // On sign-in: if the account already has a plan, load it. If not, upload this device's plan to the account.
 async function cloudLoad(user){LOADING=true;setSync('Syncing…');try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;if(d&&d.plan){S=merge(JSON.parse(d.plan));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}roll();refresh();setSync('All changes synced')}else{LOADING=false;await cloudPush()}}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}}
 function refresh(){if(cur==='week')render();else other()}
-function acct(){const a=$('si');if(a)a.textContent=USER?'Account':'Sign in'}
+function acct(){const a=$('si');if(a)a.textContent=USER?'Account':'Sign in';navUpd()}
+// Top bar: the signed-out sign-in page shows only the brand; everywhere else shows the usual buttons
+function navUpd(){const bare=cur==='signin'&&!USER;$('bk').hidden=cur==='week'||bare;$('si').hidden=cur==='signin';$('mb').hidden=bare;if(bare)shut()}
 // Landing: anyone not signed in arrives on sign-in, whatever address they typed. NEXT is where they meant to go,
 // used after they sign in or press "Continue without an account". The flag lives outside the plan so it survives sign-out.
 const flag=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)==='1';if(v)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){return false}};
@@ -377,7 +379,7 @@ const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
-function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));$('bk').hidden=cur==='week';$('si').hidden=cur==='signin';$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD)closeDay()});
 // ---------- sign in ----------
