@@ -727,7 +727,13 @@ h('div',{class:'msg',id:'syn','aria-live':'polite'},SYNC||'All changes synced'),
 h('p',{class:'sub'},'Your planner saves to your account, so it’s the same on every device you sign in on.'),
 h('button',{type:'button',class:'pri',onclick:()=>{location.hash='week'}},'Go to my week'),
 h('button',{type:'button',onclick:signOut},'Sign out'),
-h('div',{class:'yd'},h('h2',{},'Your data'),h('p',{class:'sm'},'Download a copy of everything in your planner: your routine, ticks, streaks, calendar, check-ins, meals and shopping list. It’s yours to keep.'),h('button',{type:'button',class:'lnk',onclick:expBackup},'Download a copy of my data')))}
+h('div',{class:'yd'},h('h2',{},'Your data'),h('p',{class:'sm'},'Your planner is yours to keep. Download it any time.'),
+h('button',{type:'button',class:'lnk',onclick:()=>{const n=expCsv();const m=$('ydm');if(m)m.textContent=n?'Spreadsheet downloaded: '+n+(n===1?' day':' days')+'.':'Spreadsheet downloaded. It fills up as you use your planner.'}},'Download as a spreadsheet'),
+h('p',{class:'sm'},'One row per day, with what you planned and ticked, your mood, notes and events. Opens in Excel, Numbers or Google Sheets.'),
+h('button',{type:'button',class:'lnk',onclick:expBackup},'Download a backup'),
+h('p',{class:'sm'},'A full copy of everything, including your routine, streaks, meals and shopping list. Keep it somewhere safe to restore later.'),
+h('button',{type:'button',class:'lnk',onclick:pickRestore},'Restore from a backup'),
+h('p',{class:'sm',id:'ydm',role:'status','aria-live':'polite'})))}
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function vSignin(){if(USER)return vAccount();const up=AM==='up';
 const err=h('div',{class:'err',role:'alert'}),st=h('div',{'aria-live':'polite'});
@@ -908,7 +914,35 @@ return h('div',{},h('p',{class:'sub'},'A first idea of the plans. Prices and bil
 $('nw').onclick=()=>{const o=$('wm').hidden;$('wm').hidden=!o;$('nw').setAttribute('aria-expanded',o?'true':'false')};
 document.addEventListener('click',e=>{if(!e.target.closest('.wsw'))wclose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wm').hidden){wclose();$('nw').focus()}});
-const expBackup=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})),a=h('a',{href:u,download:'planit-pro-backup.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+// ---------- your data: backup, restore, spreadsheet ----------
+const dlFile=(txt,type,name)=>{const u=URL.createObjectURL(new Blob([txt],{type})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+const fday=()=>tkey(new Date());
+const expBackup=()=>dlFile(JSON.stringify(Object.assign({_app:'planit-pro',_saved:new Date().toISOString()},S),null,2),'application/json','planit-pro-backup-'+fday()+'.json');
+// One row per day: plan and ticks from your weeks, plus mood, notes and calendar entries
+function expCsv(){const rows=new Map(),row=k=>rows.get(k)||(rows.set(k,{k}),rows.get(k));
+yearData().forEach(d=>{const r=row(d.k);r.t=d.t;r.x=d.x;r.a=d.acts.join('; ')});
+Object.entries(S.ci||{}).forEach(([k,c])=>{const r=row(k);r.m=c&&MOODS[c.m]?MOODS[c.m][1]:'';r.cn=(c&&c.n)||''});
+Object.entries(S.days||{}).forEach(([k,y])=>{const r=row(k);r.ev=(y.ev||[]).map(e=>(e.t?e.t+' ':'')+e.n).join('; ');r.aw=y.away?'Yes':'';r.rf=y.refl||''});
+Object.entries(S.notes||{}).forEach(([k,n])=>{row(k).no=n});
+const q=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const L=[['Date','Day','Tasks planned','Tasks done','Score %','Activities done','Mood','Check-in note','Events','Rest or away','Notes','Reflection']];
+[...rows.values()].sort((a,b)=>a.k.localeCompare(b.k)).forEach(r=>{const dt=dstr(r.k);L.push([r.k,dt.toLocaleDateString('en-GB',{weekday:'long'}),r.t||'',r.t?r.x:'',r.t?Math.round(100*r.x/r.t):'',r.a||'',r.m||'',r.cn||'',r.ev||'',r.aw||'',r.no||'',r.rf||''])});
+dlFile('﻿'+L.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv','planit-pro-'+fday()+'.csv');return L.length-1}
+// Restore: read a backup file, check it, ask before replacing
+function pickRestore(){const f=h('input',{type:'file',accept:'.json,application/json',style:'display:none'});f.onchange=()=>{const file=f.files[0];f.remove();if(file)file.text().then(restorePop,()=>restorePop(null))};document.body.append(f);f.click()}
+function restorePop(txt){const prev=document.activeElement;let o=null;try{o=JSON.parse(txt)}catch(e){}
+const ok=!!(o&&o.pools&&Array.isArray(o.d)&&o.d.length===7);
+const close=()=>{ov.remove();document.removeEventListener('keydown',key);if(prev&&prev.focus)try{prev.focus()}catch(e){}};
+const key=e=>{if(e.key==='Escape')close()};
+let when='';if(ok&&o._saved){const d=new Date(o._saved);if(!isNaN(d))when=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+const n=ok?Object.keys(o.hist||{}).length+(o.wk?1:0):0;
+const go=h('button',{type:'button',class:'pri',onclick:()=>{const src=jc(o);delete src._app;delete src._saved;S=merge(src);roll();save();render();close();other();const m=$('ydm');if(m)m.textContent='Backup restored. Your planner is back to how it was'+(when?' on '+when:'')+'.'}},'Replace my planner');
+const md=ok?h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'rsh'},h('h2',{id:'rsh'},'Restore this backup?'),
+h('p',{},when?'This backup was saved on '+when+'.':'This backup doesn’t say when it was saved.',n?' It has '+n+(n===1?' week':' weeks')+' of history.':''),
+h('p',{},'Restoring replaces everything in your planner now, on every device you’re signed in on. If you might want today’s version back, download a copy first.'),
+h('div',{class:'acts'},go,h('button',{type:'button',onclick:expBackup},'Download current copy first'),h('button',{type:'button',onclick:close},'Cancel')))
+:h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'rsh'},h('h2',{id:'rsh'},'That file can’t be restored'),h('p',{},'It isn’t a Planit Pro backup. Choose a file you downloaded with “Download a backup”; its name starts with planit-pro-backup.'),h('div',{class:'acts'},h('button',{type:'button',class:'pri',onclick:close},'OK')));
+const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);md.querySelector('button').focus()}
 function init(){
 try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
 if(!flag(SIGNED)){const want=location.hash.slice(1);if(V.some(v=>v[0]===want)&&want!=='signin')NEXT=want;history.replaceState(null,'','#signin');LAND=true}
