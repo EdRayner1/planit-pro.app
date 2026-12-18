@@ -98,6 +98,8 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .pc.hl{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .pc ul{margin:0;padding-left:18px}
 .pr{font:600 32px 'Space Grotesk',sans-serif}
+.pc .ps{margin:-6px 0 0;font-size:14px;opacity:.85}.pc .pld{margin:4px 0 0;font-weight:600}.pc ul{display:flex;flex-direction:column;gap:6px}.pc button{margin-top:auto}
+.pmz{max-width:760px;margin-top:24px}.pmz h2{font-size:18px;margin:0 0 8px}.pmz ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .stk{display:inline-flex;align-items:center;gap:12px;background:var(--ct);color:var(--ci);border-radius:16px;padding:10px 18px 10px 12px;margin-bottom:12px}
 .stk.off{background:var(--sf);color:var(--mu);border:1px solid var(--ln)}
 .stk b{font:600 18px 'Space Grotesk',sans-serif;display:block}
@@ -909,8 +911,16 @@ mealDays().forEach(d=>(d.ing||'').split(',').forEach(t=>add(t,d.dinner)));((S.me
 function vShop(){const add=()=>{const v=$('ni').value.trim();if(v){S.shop.push({n:v,x:0});save();other();$('ni').focus()}};
 const ls=S.shop.length?S.shop.map((s,i)=>h('div',{class:'li'+(s.x?' done':'')},h('input',{type:'checkbox',id:'s'+i,checked:!!s.x,onchange:()=>{s.x=s.x?0:1;save();other()}}),h('label',{for:'s'+i},s.n,s.f?h('small',{class:'sf'},' for '+s.f):null),h('button',{type:'button','aria-label':'Remove '+s.n,onclick:()=>{S.shop.splice(i,1);save();other()}},'Remove'))):[h('p',{class:'sub'},'Your list is empty. Add items here, or plan meals and send the ingredients over.')];
 return h('div',{},tb(),h('div',{id:'st'}),h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'ni'},'Add an item'),h('input',{id:'ni',type:'text',maxlength:80,onkeydown:e=>{if(e.key==='Enter')add()}})),h('button',{type:'button',class:'pri',onclick:add},'Add'),h('button',{type:'button',onclick:()=>{S.shop=S.shop.filter(s=>!s.x);save();other()}},'Clear ticked items')),h('div',{},ls))}
-function vPrice(){const c=(t,p,l,hl,b)=>h('div',{class:'pc'+(hl?' hl':'')},h('h2',{},t),h('div',{class:'pr'},p),h('ul',{},l.map(x=>h('li',{},x))),h('button',{type:'button',disabled:true},b));
-return h('div',{},h('p',{class:'sub'},'A first idea of the plans. Prices and billing aren’t live yet.'),h('div',{class:'pl'},c('Free','Free',['Weekly planner with flexible slots','Year calendar','Weekly reflection','Shopping list','A limited number of AI workouts and meal plans'],0,'Your current plan'),c('Plus','[YOUR PRICE]',['Everything in Free','More AI workouts and meal plans','Share your calendar with others (coming soon)'],1,'Coming soon')))}
+function vPrice(){const c=(t,p,ps,lead,l,hl,b)=>h('div',{class:'pc'+(hl?' hl':'')},h('h2',{},t),h('div',{class:'pr'},p),h('p',{class:'ps'},ps),h('p',{class:'pld'},lead),h('ul',{},l.map(x=>h('li',{},x))),h('button',{type:'button',disabled:true},b));
+const pm=(b,t)=>h('li',{},h('b',{},b),' ',t);
+return h('div',{},h('p',{class:'sub'},'Planit Pro is free to plan your week, every week. Plus adds an AI helper and deeper insights. Plus isn’t available yet.'),
+h('div',{class:'pl'},
+c('Free','£0','Free for good','Everything you need to plan and stick to your week.',['My week and My routine, with Shuffle','Streaks, with one missed day forgiven','Today card with the weather','Evening check-in','Weekly score and recap','Year calendar','Meal plan and shopping list','Workout builder','Download and restore your data'],0,'Your current plan'),
+c('Plus','Coming soon','With a free trial when it launches','Everything in Free, plus:',['AI meal plans built around your week','AI workouts made for your goals and kit','Plan your week from one sentence, like “busy Tuesday, gym three times”','My year in stats, in full','Smart suggestions that learn what you actually do','Share your calendar with family (coming later)'],1,'Coming soon')),
+h('div',{class:'pmz'},h('h2',{},'Our promise'),h('ul',{},
+pm('Your history is always yours.','Your streaks, past weeks and check-ins never go behind a paywall.'),
+pm('Free stays useful.','Everything in Free today stays free.'),
+pm('Your data, any time.','Download or restore it from your account, whichever plan you’re on.'))))}
 $('nw').onclick=()=>{const o=$('wm').hidden;$('wm').hidden=!o;$('nw').setAttribute('aria-expanded',o?'true':'false')};
 document.addEventListener('click',e=>{if(!e.target.closest('.wsw'))wclose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wm').hidden){wclose();$('nw').focus()}});
