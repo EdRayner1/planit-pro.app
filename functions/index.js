@@ -1,0 +1,52 @@
+// Planit Pro's server code: opens Stripe checkout, opens "Manage subscription", and listens for Stripe.
+// The two Stripe keys live in Firebase's secret store. Never put them in this file.
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const logger = require('firebase-functions/logger');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
+const Stripe = require('stripe');
+const billing = require('./billing');
+
+initializeApp();
+const STRIPE_KEY = defineSecret('STRIPE_KEY');
+const STRIPE_WEBHOOK_SECRET = defineSecret('STRIPE_WEBHOOK_SECRET');
+const base = { region: 'europe-west2', maxInstances: 5 };
+const cors = ['https://planit-pro.app', 'https://www.planit-pro.app'];
+
+const context = () => {
+  const key = STRIPE_KEY.value().trim();
+  return { stripe: new Stripe(key), db: getFirestore(), mode: billing.modeOf(key) };
+};
+
+const forUser = fn => onCall({ ...base, cors, secrets: [STRIPE_KEY] }, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  try {
+    return await fn(context(), { uid: req.auth.uid, email: req.auth.token.email, interval: req.data && req.data.interval });
+  } catch (e) {
+    if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
+    logger.error('Payment request failed', { type: e.type, code: e.code, message: e.message });
+    throw new HttpsError('internal', 'Something went wrong. Please try again in a minute.');
+  }
+});
+
+exports.createCheckout = forUser(billing.createCheckout);
+exports.createPortal = forUser(billing.createPortal);
+
+exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
+  const ctx = context();
+  let event;
+  // Only messages signed by Stripe get past this point
+  try {
+    event = ctx.stripe.webhooks.constructEvent(req.rawBody, req.headers['stripe-signature'], STRIPE_WEBHOOK_SECRET.value().trim());
+  } catch (e) { res.status(400).send('Bad signature'); return; }
+  try {
+    await billing.handleEvent(ctx, event);
+    res.json({ received: true });
+  } catch (e) {
+    // A 500 makes Stripe send the message again later
+    logger.error('Webhook failed', { event: event.id, type: event.type, message: e.message });
+    res.status(500).send('Try again');
+  }
+});
