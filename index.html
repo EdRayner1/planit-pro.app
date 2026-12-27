@@ -51,6 +51,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .md{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .md h2{margin:0;font-size:22px}
 .md.si{max-width:520px}.md.si ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:var(--mu)}.md.si ol b{color:var(--ink)}.md.si .pri{width:100%}
+.ask{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:20px;max-width:860px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}.ask h2{font-size:20px}.ask p{margin:0}.ask .sm{font-size:13px;color:var(--mu)}.ask textarea{width:100%;box-sizing:border-box;resize:vertical;font-size:16px}.ask ul{margin:0;padding:0;list-style:none}.ask li{padding:8px 0;border-bottom:1px solid var(--ln)}.ask .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask .err{color:var(--ci);font-weight:500}
 .lnk.sil{padding:0;min-height:0;font-size:13px;margin-top:2px;align-self:flex-start}.md p{margin:0;color:var(--mu)}
 .md input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;width:100%;box-sizing:border-box}
 .md .ck{display:flex;gap:8px;align-items:center}
@@ -273,6 +274,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 <div><h1>My week</h1><p>Fixed points stay put. Open slots draw from your own lists, so no two weeks have to look the same.</p></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#routine" class="nb">Edit my routine</a><div class="wsw"><button type="button" class="pri" id="nw" aria-haspopup="true" aria-expanded="false" aria-controls="wm">This week ▾</button><div id="wm" hidden></div></div></div>
 </div>
+<div id="ask"></div>
 <div id="today"></div>
 <div id="stk"></div>
 <div id="sum"></div>
@@ -307,7 +309,7 @@ let WDAY=(new Date().getDay()+6)%7,WALL=false;
 function fresh(){return{ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
@@ -435,7 +437,7 @@ const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.targ
 ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,AWAY(st.v)?h('button',{type:'button',onclick:awayPop},'Plan it'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
 return h('div',{class:'slot '+(fl?(PPL.includes(st.v)?'ppl':'flex'):'fix')+(st.x?' done':'')},top,ctl)}
 function render(){
-renderToday();renderStk();wm();
+renderAsk();renderToday();renderStk();wm();
 const WD=wkDates(WO),cw=WO===0,hs=WO<0?S.hist[tkey(WD[0])]:null;
 const c=cnt();let tot=0,dn=0;S.d.forEach(d=>d.forEach(s=>{tot++;dn+=s.x?1:0}));
 const over=Object.keys(c).filter(k=>c[k]>S.cap&&!EX.includes(k));
@@ -461,7 +463,10 @@ for(let c=0;c<400;c++){d.setDate(d.getDate()-1);const x=dstate(d,false);if(x==='
 // grace: the most recent past day with starred tasks was missed, but the streak behind it carried on
 return{n,st,grace:g>=0&&n>g}}
 function mark(keep){const k=tkey(new Date()),s0=dstate(new Date(),true);if(s0==='rest')S.sd[k]=2;else if(s0==='done')S.sd[k]=1;else if(!keep)delete S.sd[k];const r=streak();if(r.n>S.best)S.best=r.n}
-function roll(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>53)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){S.wk=m;save()}mark(1)}
+function roll(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>53)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){if(S.nx&&S.nx.wk===m)S.d.forEach((r,i)=>r.forEach((x,j)=>{const v=nxGet(i,j);if(v)x.v=v}));if(S.nx&&S.nx.wk<=m)S.nx=null;S.wk=m;save()}mark(1)}
+// S.nx holds choices made ahead for next week: {wk: its Monday, v: {'day_slot': {n: slot name, t: time, v: activity}}}
+function nxGet(i,j){const e=S.nx&&S.nx.v[i+'_'+j],s=(S.r[i]||[])[j];return e&&s&&s.p&&e.n===s.n&&e.t===s.t?e.v:''}
+const nxVal=(i,j)=>(S.nx&&S.nx.wk===tkey(wkDates(1)[0])&&nxGet(i,j))||S.d[i][j].v||'';
 let PK=false,PKD=new Set(),HID='',SHID='';
 const NMS=()=>[...new Set(S.r.flat().map(x=>x.n))];
 const SUG=()=>{const d=S.r.find(x=>x.length)||[];return[d[0],d.find(x=>x.p)].filter(Boolean).map(x=>x.n)};
@@ -811,7 +816,7 @@ const sec=(t,...c)=>h('div',{},h('h3',{},t),c);
 let line=null;if(k<=tk){const st=dstate(dt,isT);line={done:'Streak day: all your starred tasks are done.',rest:y.away?'Marked as a rest or away day. Your streak is safe.':'Rest day: none of your streak tasks are planned.',miss:'Streak tasks were not completed on this day.',pend:'Starred tasks still to tick today.'}[st]}
 const head=h('div',{class:'dph'},h('div',{},h('h2',{},lng),h('div',{},isT?h('span',{class:'bdg'},'Today'):null,y.away?h('span',{class:'bdg'},'Rest or away'):null)),h('button',{type:'button','aria-label':'Close day panel',onclick:closeDay},'Close'));
 const away=h('div',{class:'pki'},h('input',{type:'checkbox',id:'dpa',checked:!!y.away,onchange:()=>{const z=wr(k);z.away=z.away?0:1;tidy(k);if(isT)mark();save();render();again('dpa')}}),h('label',{for:'dpa'},'Mark as a rest or away day'));
-const rows=S.r[i].map((x,j)=>{const v=S.d[i][j],star=S.stars[x.n]?'★ ':'',nm=x.p&&v.v?x.n+': '+v.v:x.n;
+const rows=S.r[i].map((x,j)=>{const v=S.d[i][j],star=S.stars[x.n]?'★ ':'',pv=diff>=7&&diff<14?nxVal(i,j):v.v,nm=x.p&&pv?x.n+': '+pv:x.n;
 if(isT){const id='dp'+j;return h('div',{class:'pr2'},h('input',{type:'checkbox',id,checked:!!v.x,onchange:()=>{v.x=v.x?0:1;mark();save();render();again(id)}}),h('label',{for:id},h('b',{},x.t),' '+star+nm))}
 return h('div',{class:'pr2'},h('span',{},h('b',{},x.t),' '+star+nm,inWk?h('span',{class:'sm'},v.x?' (done)':' (not ticked)'):null))});
 const pnote=h('p',{class:'sm'},isT?'Tick tasks here or on My week.':inWk?'Ticks for other days this week are shown here, and changed on My week.':'This is your weekly routine for '+D[i]+'s. Ticks only apply to the current week.');
@@ -838,7 +843,7 @@ h('div',{class:'row'},jump),h('div',{id:'dps',class:'sm','aria-live':'polite'}))
 const wkDates=off=>{const n=new Date();return[0,1,2,3,4,5,6].map(i=>new Date(n.getFullYear(),n.getMonth(),n.getDate()-ti()+7*off+i,12))};
 function openItem(it){const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);if(!e)return;keepK(it.k);KD[it.k].set(cp(e.d));save();location.hash=it.k}
 // Past weeks show the routine as it was then (hs.r); weeks saved before routines were editable fall back to today's
-function slotRO(i,j,hs){const s=((hs&&hs.r)||S.r)[i][j],v=hs?(hs.v[i]||[])[j]:S.d[i][j].v,x=hs?((hs.x[i]||[])[j]||0):null,fl=!!s.p,nm=fl&&v?s.n+': '+v:s.n,star=S.stars[s.n]?'★ ':'';
+function slotRO(i,j,hs){const s=((hs&&hs.r)||S.r)[i][j],v=hs?(hs.v[i]||[])[j]:WO===1?nxVal(i,j):S.d[i][j].v,x=hs?((hs.x[i]||[])[j]||0):null,fl=!!s.p,nm=fl&&v?s.n+': '+v:s.n,star=S.stars[s.n]?'★ ':'';
 return h('div',{class:'slot '+(fl?(PPL.includes(v)?'ppl':'flex'):'fix')+(x?' done':'')},h('div',{class:'top'},x===null?null:h('span',{'aria-hidden':'true'},x?'✓':'○'),x===null?null:h('span',{class:'vh'},x?'Done':'Not ticked'),h('span',{class:'t'},s.t),h('span',{class:'n'},star+nm)))}
 function sumOther(){const W=wkDates(WO),hs=WO<0?S.hist[tkey(W[0])]:null,f=(d,o)=>d.toLocaleDateString('en-GB',o),rng=f(W[0],{day:'numeric',month:'long'})+' to '+f(W[6],{day:'numeric',month:'long',year:'numeric'});
 let x='';if(hs){let t=0,dn=0;hs.x.forEach(r=>r.forEach(v=>{t++;dn+=v?1:0}));x=dn+' of '+t+' tasks done'}
@@ -923,10 +928,57 @@ const PAY=()=>PAY_LIVE||PT,isPlus=()=>!!(PLAN&&PLAN.plus&&(PLAN.mode==='live'||P
 // Reads ?plustest= and Stripe's ?plus= from the address, then tidies the address
 function plusQuery(){const q=new URLSearchParams(location.search),t=q.get('plustest'),b=q.get('plus');if(t===null&&b===null)return;if(t!==null){PT=t==='1';flag(PTEST,PT)}if(b==='done'||b==='cancelled'||b==='ended')PBACK=b;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 // Watches plans/{uid}, which only the server can write, so Plus switches on by itself after checkout
-async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other()},()=>{})}catch(e){}}
+async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;askReset();if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other();else if(cur==='week')renderAsk()},()=>{})}catch(e){}}
 // Asks the server for a Stripe page (checkout or manage) and goes there. Card details are only ever typed on Stripe.
 async function toStripe(name,data,btn){const was=btn.textContent;btn.disabled=true;btn.textContent='Opening…';PERR='';try{const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js'),r=await f.httpsCallable(f.getFunctions(app,'europe-west2'),name)(data);location.href=r.data.url}
 catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|failed-precondition|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t open the payment page. Please try again in a minute.';document.querySelectorAll('.perr').forEach(x=>{x.textContent=PERR})}}
+// ---------- Plus: plan your week from one sentence ----------
+// The server asks the AI and checks its answer (functions/planner.js). Nothing here changes until the person presses "Use this plan".
+// ASK.st: '' typing, 'busy' waiting, 'see' preview, 'done' applied (with Undo)
+const askNew=()=>({st:'',t:'',err:'',left:null,limit:null,r:null,undo:null,msg:'',n:0});
+let ASK=askNew();
+function askReset(){const n=ASK.n+1;ASK=askNew();ASK.n=n;renderAsk(true)}
+async function askServer(data){const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js');return(await f.httpsCallable(f.getFunctions(app,'europe-west2'),'planWeek')(data)).data}
+// Only what the AI needs: slots, lists and this week's events. No name, email, check-ins, notes or reflections
+const askVal=(wo,i,j)=>wo?nxVal(i,j):S.d[i][j].v||'';
+function askWeek(wo){const W=wkDates(wo),t=ti();return{lists:S.pools,days:S.r.map((d,i)=>({past:!wo&&i<t,today:!wo&&i===t,slots:d.map((s,j)=>({time:s.t,name:s.n,list:s.p||'',now:s.p?askVal(wo,i,j):'',done:!wo&&!!S.d[i][j].x})),events:(rd(tkey(W[i])).ev||[]).map(e=>({time:e.t||'',name:e.n}))}))}}
+async function askPeek(){if(ASK.left!==null||ASK.pk)return;ASK.pk=1;const n=ASK.n;try{const r=await askServer({peek:true});if(n===ASK.n&&ASK.left===null){ASK.left=r.left;ASK.limit=r.limit;const e=$('askl');if(e)e.textContent=askLeft()}}catch(e){}}
+const askLeft=()=>ASK.left===null?'':ASK.left+' of '+ASK.limit+' AI requests left';
+async function askGo(){const t=ASK.t.trim();if(t.length<3){ASK.err='Tell me a little about your week first.';renderAsk(true);$('askt').focus();return}
+const n=++ASK.n,wo=WO,dates=wkDates(wo).map(tkey);ASK.st='busy';ASK.err='';renderAsk(true);
+try{const r=await askServer({sentence:t,week:askWeek(wo)});if(n!==ASK.n)return;ASK.left=r.left;ASK.limit=r.limit;
+// Remember what each slot was, so a slot changed since then is left alone
+r.wo=wo;r.dates=dates;r.changes=r.changes.filter(c=>S.r[c.day]&&S.r[c.day][c.slot]&&S.d[c.day][c.slot]).map(c=>({...c,name:S.r[c.day][c.slot].n,time:S.r[c.day][c.slot].t,from:askVal(wo,c.day,c.slot)}));
+ASK.r=r;ASK.st=r.changes.length||r.events.length?'see':'';if(!ASK.st)ASK.err=r.note||'I couldn’t find anything to change. Try naming a day or an activity.'}
+catch(e){if(n!==ASK.n)return;ASK.st='';ASK.err=/resource-exhausted|permission-denied|invalid-argument|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t plan that just now. Please try again in a minute.'}
+renderAsk(true);const f=$(ASK.st==='see'?'askh':'askt');if(f&&cur==='week')f.focus()}
+const askSame=r=>tkey(wkDates(r.wo)[0])===r.dates[0];
+function askSet(wo,c,v){if(!wo){S.d[c.day][c.slot].v=v;return}const k=tkey(wkDates(1)[0]);if(!S.nx||S.nx.wk!==k)S.nx={wk:k,v:{}};S.nx.v[c.day+'_'+c.slot]={n:c.name,t:c.time,v}}
+const askOk=(wo,c,v)=>{const s=(S.r[c.day]||[])[c.slot],d=(S.d[c.day]||[])[c.slot];return!!(s&&d&&s.p&&s.n===c.name&&s.t===c.time&&(wo||!d.x)&&askVal(wo,c.day,c.slot)===v)};
+function askUse(){const r=ASK.r,u={c:[],e:[],wo:r.wo,dates:r.dates};let miss=0;
+if(!askSame(r)){ASK.st='';ASK.err='A new week has started since you asked. Please ask again.';renderAsk(true);return}
+r.changes.forEach(c=>{if(!askOk(r.wo,c,c.from)){miss++;return}askSet(r.wo,c,c.to);u.c.push(c)});
+r.events.forEach(e=>{const k=r.dates[e.day];wr(k).ev.push({t:e.time,n:e.name});u.e.push({k,t:e.time,n:e.name})});
+ASK.undo=u;ASK.st='done';ASK.t='';ASK.msg=(r.wo?'Done, next week is updated.':'Done, your week is updated.')+(miss?' '+(miss===1?'One slot was':miss+' slots were')+' left alone because you’d changed '+(miss===1?'it':'them')+' since.':'');save();renderAsk(true);render();$('askh').focus()}
+// Undo leaves alone anything ticked or changed again since the plan was used
+function askUndo(){const u=ASK.undo;if(askSame(u))u.c.forEach(c=>{if(askOk(u.wo,c,c.to))askSet(u.wo,c,c.from)});
+u.e.forEach(e=>{const y=wr(e.k),i=y.ev.findIndex(x=>x.n===e.n&&(x.t||'')===e.t);if(i>=0)y.ev.splice(i,1);tidy(e.k)});
+ASK.undo=null;ASK.st='';ASK.msg='Undone. '+(u.wo?'Next':'Your')+' week is back as it was.';save();renderAsk(true);render();$('askt').focus()}
+function renderAsk(force){const b=$('ask');if(!b)return;if(WO<0||!USER||!PAY()||!isPlus()){b.replaceChildren();return}
+// Switching between this week and next keeps the sentence but drops an unused preview
+if(ASK.wo!==WO){if(ASK.wo!==undefined){ASK.n++;ASK.st='';ASK.r=ASK.undo=null;ASK.err=ASK.msg=''}ASK.wo=WO;force=true}
+if(!force&&b.firstChild)return; // keep what's being typed
+const hd=t=>h('h2',{id:'askh',tabindex:'-1'},t),sm=(...t)=>h('p',{class:'sm'},...t),left=()=>h('span',{class:'sm',id:'askl'},askLeft());let k;
+if(ASK.st==='see'){const r=ASK.r,rows=[...r.changes.map(c=>({d:c.day,t:c.time,x:[c.name+': ',c.from?h('span',{},c.from+' → '):null,h('b',{},c.to)]})),...r.events.map(e=>({d:e.day,t:e.time,x:[h('b',{},e.name),', added to your calendar']}))].sort((a,b)=>a.d-b.d||(a.t||'').localeCompare(b.t||''));
+k=[hd('Here’s what would change'),h('ul',{},rows.map(o=>h('li',{},h('b',{},D[o.d]+(o.t?' '+o.t:'')),' · ',o.x))),r.note?h('p',{},r.note):null,sm('Nothing has changed yet. Everything else stays as it is.'),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',onclick:askUse},'Use this plan'),h('button',{type:'button',onclick:()=>{ASK.st='';renderAsk(true);$('askt').focus()}},'Cancel'),left())]}
+else if(ASK.st==='done')k=[hd(WO?'Next week is planned':'Your week is planned'),h('p',{role:'status'},ASK.msg),h('div',{class:'acts'},h('button',{type:'button',onclick:askUndo},'Undo'),h('button',{type:'button',onclick:()=>{ASK.st='';ASK.undo=null;ASK.msg='';renderAsk(true);$('askt').focus()}},'Plan something else'),left())];
+else{const busy=ASK.st==='busy';k=[hd(WO?'Tell me about next week':'Tell me about your week'),h('label',{for:'askt',class:'vh'},'Describe your week'),
+h('textarea',{id:'askt',rows:2,maxlength:400,disabled:busy,'aria-describedby':'askp',placeholder:'For example: busy Tuesday, gym three times, dinner with Mum on Friday at 7',onfocus:askPeek,oninput:e=>{ASK.t=e.target.value},onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();askGo()}}},ASK.t),
+ASK.err?h('p',{class:'err',role:'alert'},ASK.err):ASK.msg?h('p',{role:'status'},ASK.msg):null,
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:askGo},busy?'Planning…':WO?'Plan next week':'Plan my week'),busy?null:h('button',{type:'button',class:'lnk',onclick:()=>{WO=WO?0:1;render();$('askt').focus()}},WO?'Plan this week instead':'Plan next week instead'),busy?h('span',{class:'sm',role:'status'},'This usually takes a few seconds.'):left()),
+h('p',{class:'sm',id:'askp'},'You’ll see the changes before anything happens. Your sentence, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
+b.replaceChildren(h('section',{class:'ask','aria-labelledby':'askh'},k))}
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
 const cancelBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{cancel:true},e.currentTarget)},'Cancel Plus');
 const perr=()=>h('p',{class:'fine err perr',role:'alert'});

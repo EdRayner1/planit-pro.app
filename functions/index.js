@@ -1,16 +1,19 @@
-// Planit Pro's server code: opens Stripe checkout, opens "Manage subscription", and listens for Stripe.
-// The two Stripe keys live in Firebase's secret store. Never put them in this file.
+// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning a week with AI.
+// The Stripe and Claude keys live in Firebase's secret store. Never put them in this file.
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const Stripe = require('stripe');
+const { Anthropic } = require('@anthropic-ai/sdk');
 const billing = require('./billing');
+const planner = require('./planner');
 
 initializeApp();
 const STRIPE_KEY = defineSecret('STRIPE_KEY');
 const STRIPE_WEBHOOK_SECRET = defineSecret('STRIPE_WEBHOOK_SECRET');
+const ANTHROPIC_KEY = defineSecret('ANTHROPIC_KEY');
 const base = { region: 'europe-west2', maxInstances: 5 };
 const cors = ['https://planit-pro.app', 'https://www.planit-pro.app'];
 
@@ -32,6 +35,21 @@ const forUser = fn => onCall({ ...base, cors, secrets: [STRIPE_KEY] }, async req
 
 exports.createCheckout = forUser(billing.createCheckout);
 exports.createPortal = forUser(billing.createPortal);
+
+// TESTERS (in functions/.env, not in GitHub) lists the accounts that may use AI on a test subscription
+exports.planWeek = onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], timeoutSeconds: 60 }, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  try {
+    const ai = new Anthropic({ apiKey: ANTHROPIC_KEY.value().trim(), timeout: 25000, maxRetries: 1 });
+    const testers = (process.env.TESTERS || '').split(',').map(x => x.trim()).filter(Boolean);
+    return await planner.planWeek({ ai, db: getFirestore(), testers }, { uid: req.auth.uid, data: req.data });
+  } catch (e) {
+    if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
+    // Never log what the person wrote
+    logger.error('Planning failed', { type: e.name, status: e.status, reason: e.status ? String(e.message).slice(0, 300) : e.name });
+    throw new HttpsError('internal', 'Couldn’t plan that just now. Please try again in a minute.');
+  }
+});
 
 exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
