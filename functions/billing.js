@@ -62,10 +62,23 @@ async function createCheckout(ctx, { uid, email, interval }) {
   return { url: session.url };
 }
 
-async function createPortal({ stripe, db, mode }, { uid }) {
+// cancel: true opens Stripe's cancel page directly and comes back here afterwards. Otherwise it opens the full "manage" page.
+async function createPortal({ stripe, db, mode }, { uid, cancel }) {
   const saved = (await db.collection('customers').doc(uid).get()).data();
   if (!saved || !saved[mode]) throw new BillingError('not-found', 'You don’t have a subscription yet.');
-  const session = await stripe.billingPortal.sessions.create({ customer: saved[mode], return_url: SITE + '#signin' });
+  const customer = saved[mode];
+  let flow = {};
+  if (cancel) {
+    const subs = (await stripe.subscriptions.list({ customer, status: 'all', limit: 100 })).data;
+    const s = subs.find(x => PLUS.includes(x.status) && !x.cancel_at_period_end && !x.cancel_at);
+    if (!s) throw new BillingError('failed-precondition', 'Your subscription is already cancelled.');
+    flow = { flow_data: {
+      type: 'subscription_cancel',
+      subscription_cancel: { subscription: s.id },
+      after_completion: { type: 'redirect', redirect: { return_url: SITE + '?plus=ended#signin' } },
+    } };
+  }
+  const session = await stripe.billingPortal.sessions.create({ customer, return_url: SITE + '#signin', ...flow });
   return { url: session.url };
 }
 

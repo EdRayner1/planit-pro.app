@@ -22,10 +22,10 @@ const context = () => {
 const forUser = fn => onCall({ ...base, cors, secrets: [STRIPE_KEY] }, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   try {
-    return await fn(context(), { uid: req.auth.uid, email: req.auth.token.email, interval: req.data && req.data.interval });
+    return await fn(context(), { uid: req.auth.uid, email: req.auth.token.email, interval: req.data && req.data.interval, cancel: !!req.data && req.data.cancel === true });
   } catch (e) {
     if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
-    logger.error('Payment request failed', { type: e.type, code: e.code, message: e.message });
+    logger.error('Payment request failed', { type: e.type, code: e.code, reason: e.message });
     throw new HttpsError('internal', 'Something went wrong. Please try again in a minute.');
   }
 });
@@ -46,7 +46,7 @@ exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOO
     res.json({ received: true });
   } catch (e) {
     // A 500 makes Stripe send the message again later
-    logger.error('Webhook failed', { event: event.id, type: event.type, message: e.message });
+    logger.error('Webhook failed', { event: event.id, type: event.type, reason: e.message });
     res.status(500).send('Try again');
   }
 });

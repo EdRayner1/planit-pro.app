@@ -99,7 +99,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .pc ul{margin:0;padding-left:18px}
 .pr{font:600 32px 'Space Grotesk',sans-serif}
 .pc .ps{margin:-6px 0 0;font-size:14px;opacity:.85}.pc .pld{margin:4px 0 0;font-weight:600}.pc ul{display:flex;flex-direction:column;gap:6px}.pc button{margin-top:auto}
-.pc .seg{color:var(--ink)}.pc .seg button{margin:0;color:inherit}.pc .fine{margin:0;font-size:13px;opacity:.9}.pc .fine:empty{display:none}
+.pbs{display:flex;flex-wrap:wrap;gap:8px}.pc .seg{color:var(--ink)}.pc .seg button{margin:0;color:inherit}.pc .fine{margin:0;font-size:13px;opacity:.9}.pc .fine:empty{display:none}
 .pnt{max-width:760px;box-sizing:border-box;margin:0 0 16px;background:var(--tt);color:var(--ti);border-radius:10px;padding:10px 12px;font-size:14px}.pnt.er{background:var(--ct);color:var(--ci)}
 .pmz{max-width:760px;margin-top:24px}.pmz h2{font-size:18px;margin:0 0 8px}.pmz ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .stk{display:inline-flex;align-items:center;gap:12px;background:var(--ct);color:var(--ci);border-radius:16px;padding:10px 18px 10px 12px;margin-bottom:12px}
@@ -921,13 +921,14 @@ const PAY_LIVE=false,PTEST='planitpro-plustest',PRICES={month:{f:'£3.99',s:'£5
 let PT=flag(PTEST),PLAN=null,PUN=null,PINT='year',PBACK='',PERR='';
 const PAY=()=>PAY_LIVE||PT,isPlus=()=>!!(PLAN&&PLAN.plus&&(PLAN.mode==='live'||PT)),hadPlus=()=>!!(PLAN&&PLAN.status&&PLAN.status!=='none'&&(PLAN.mode==='live'||PT));
 // Reads ?plustest= and Stripe's ?plus= from the address, then tidies the address
-function plusQuery(){const q=new URLSearchParams(location.search),t=q.get('plustest'),b=q.get('plus');if(t===null&&b===null)return;if(t!==null){PT=t==='1';flag(PTEST,PT)}if(b==='done'||b==='cancelled')PBACK=b;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+function plusQuery(){const q=new URLSearchParams(location.search),t=q.get('plustest'),b=q.get('plus');if(t===null&&b===null)return;if(t!==null){PT=t==='1';flag(PTEST,PT)}if(b==='done'||b==='cancelled'||b==='ended')PBACK=b;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 // Watches plans/{uid}, which only the server can write, so Plus switches on by itself after checkout
 async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other()},()=>{})}catch(e){}}
 // Asks the server for a Stripe page (checkout or manage) and goes there. Card details are only ever typed on Stripe.
 async function toStripe(name,data,btn){const was=btn.textContent;btn.disabled=true;btn.textContent='Opening…';PERR='';try{const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js'),r=await f.httpsCallable(f.getFunctions(app,'europe-west2'),name)(data);location.href=r.data.url}
-catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|failed-precondition|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t open the payment page. Check your connection and try again.';document.querySelectorAll('.perr').forEach(x=>{x.textContent=PERR})}}
+catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|failed-precondition|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t open the payment page. Please try again in a minute.';document.querySelectorAll('.perr').forEach(x=>{x.textContent=PERR})}}
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
+const cancelBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{cancel:true},e.currentTarget)},'Cancel Plus');
 const perr=()=>h('p',{class:'fine err perr',role:'alert'});
 function planLine(){const P=PLAN,d=P.until?new Date(P.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',x=PRICES[P.interval],pr=x?(P.founding?x.f:x.s)+' '+x.w:'';
 if(!P.plus)return'Your Plus subscription has ended. Your planner and history are still here.';
@@ -936,7 +937,9 @@ if(P.status==='trialing')return'You’re on a free trial until '+d+'. After that
 if(P.status==='past_due')return'Your last payment didn’t go through. Update your card to keep Plus.';
 return'Plus is on. It’s '+pr+' and renews on '+d+'.'}
 function planBox(){if(!PAY())return null;const see=h('button',{type:'button',class:'lnk',onclick:()=>{location.hash='pricing'}},'See Plus');
-return h('div',{class:'yd'},h('h2',{},'Your plan'),h('p',{class:'sm'},hadPlus()?planLine():'You’re on the Free plan.'),hadPlus()?manageBtn():null,isPlus()?null:see,perr())}
+return h('div',{class:'yd'},h('h2',{},'Your plan'),h('p',{class:'sm'},hadPlus()?planLine():'You’re on the Free plan.'),PBACK==='ended'&&isPlus()&&!PLAN.ending?h('p',{class:'sm',role:'status'},'If you’ve just cancelled, this updates in a few seconds.'):null,
+hadPlus()?h('div',{class:'pbs'},manageBtn(),isPlus()&&!PLAN.ending?cancelBtn():null):null,
+hadPlus()?h('p',{class:'sm'},'Manage subscription is where you change your card or see invoices. To come back from there, choose Return, or the name at the top of the page.'):null,isPlus()?null:see,perr())}
 function plusCard(l){const x=PRICES[PINT],on=isPlus(),t=!hadPlus(),pick=(v,n)=>h('button',{type:'button','aria-pressed':PINT===v?'true':'false',onclick:()=>{PINT=v;other();const b=document.querySelector('.pc .seg [aria-pressed="true"]');if(b)b.focus()}},n);
 return h('div',{class:'pc hl'},h('h2',{},'Plus'),on?null:h('div',{class:'seg',role:'group','aria-label':'Pay monthly or yearly'},pick('month','Monthly'),pick('year','Yearly')),
 on?h('div',{class:'pr'},'Plus is on'):h('div',{class:'pr'},x.f+' '+x.w),h('p',{class:'ps'},on?planLine():'Founding member price, normally '+x.s+'. It stays yours for as long as you’re subscribed.'),

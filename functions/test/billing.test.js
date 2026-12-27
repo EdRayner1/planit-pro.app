@@ -61,6 +61,17 @@ test('manage subscription needs a customer', async () => {
   await buy(s); assert.equal((await b.createPortal(s.ctx, { uid: 'ed' })).url, 'https://portal.test');
   assert.equal(s.calls.portal[0].customer, 'cus_1');
 });
+test('Cancel Plus opens the cancel page for the running subscription and comes back', async () => {
+  const s = setup(); await buy(s);
+  s.state.subs = [sub('canceled', PRICES[2], { id: 'old' }), sub('trialing', PRICES[2], { id: 'now' })];
+  await b.createPortal(s.ctx, { uid: 'ed', cancel: true });
+  const f = s.calls.portal[0].flow_data;
+  assert.equal(f.type, 'subscription_cancel'); assert.equal(f.subscription_cancel.subscription, 'now');
+  assert.equal(f.after_completion.redirect.return_url, 'https://planit-pro.app/?plus=ended#signin');
+  await b.createPortal(s.ctx, { uid: 'ed' }); assert.equal(s.calls.portal[1].flow_data, undefined);
+  s.state.subs = [sub('active', PRICES[2], { id: 'now', cancel_at_period_end: true })];
+  await assert.rejects(b.createPortal(s.ctx, { uid: 'ed', cancel: true }), { code: 'failed-precondition' });
+});
 test('Plus switches on, survives a failed card, and switches off', async () => {
   const s = setup(); const go = async st => { s.state.subs = [sub(st)]; await b.handleEvent(s.ctx, event('customer.subscription.updated')); return s.store['plans/ed'].plus; };
   assert.equal(await go('trialing'), true); assert.equal(await go('active'), true); assert.equal(await go('past_due'), true);
