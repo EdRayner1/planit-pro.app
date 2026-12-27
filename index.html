@@ -917,7 +917,7 @@ return h('div',{},tb(),h('div',{id:'st'}),h('div',{class:'row'},h('div',{class:'
 // ---------- Plus: checkout and subscription ----------
 // PAY_LIVE stays false until Stripe is live. Until then only a browser that has opened /?plustest=1 sees the upgrade buttons
 // (/?plustest=0 hides them again), and a test subscription only counts as Plus in that browser.
-const PAY_LIVE=false,PTEST='planitpro-plustest',PRICES={month:{f:'£3.99',s:'£5.99',w:'a month'},year:{f:'£29.99',s:'£49.99',w:'a year'}};
+const PAY_LIVE=false,PTEST='planitpro-plustest',PRICES={month:{f:'£3.99',s:'£5.99',w:'a month'},year:{f:'£34.99',s:'£49.99',w:'a year'}};
 let PT=flag(PTEST),PLAN=null,PUN=null,PINT='year',PBACK='',PERR='';
 const PAY=()=>PAY_LIVE||PT,isPlus=()=>!!(PLAN&&PLAN.plus&&(PLAN.mode==='live'||PT)),hadPlus=()=>!!(PLAN&&PLAN.status&&PLAN.status!=='none'&&(PLAN.mode==='live'||PT));
 // Reads ?plustest= and Stripe's ?plus= from the address, then tidies the address
@@ -930,7 +930,7 @@ catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|f
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
 const cancelBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{cancel:true},e.currentTarget)},'Cancel Plus');
 const perr=()=>h('p',{class:'fine err perr',role:'alert'});
-function planLine(){const P=PLAN,d=P.until?new Date(P.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',x=PRICES[P.interval],pr=x?(P.founding?x.f:x.s)+' '+x.w:'';
+function planLine(){const P=PLAN,d=P.until?new Date(P.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',x=PRICES[P.interval],pr=x?(P.amount?'£'+(P.amount/100).toFixed(2):P.founding?x.f:x.s)+' '+x.w:'';
 if(!P.plus)return'Your Plus subscription has ended. Your planner and history are still here.';
 if(P.ending)return'Plus is on until '+d+', then it ends. You won’t be charged again.';
 if(P.status==='trialing')return'You’re on a free trial until '+d+'. After that it’s '+pr+'.';

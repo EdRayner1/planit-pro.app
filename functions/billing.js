@@ -84,11 +84,12 @@ async function createPortal({ stripe, db, mode }, { uid, cancel }) {
 
 function planFrom(subs, mode) {
   const best = PLUS.map(st => subs.find(s => s.status === st)).find(Boolean) || null;
-  if (!best) return { plus: false, mode, status: subs.length ? subs[0].status : 'none', interval: null, founding: false, until: null, ending: false };
+  if (!best) return { plus: false, mode, status: subs.length ? subs[0].status : 'none', interval: null, amount: null, founding: false, until: null, ending: false };
   const item = best.items.data[0];
   return {
     plus: true, mode, status: best.status,
     interval: item.price.recurring.interval,
+    amount: item.price.unit_amount || null,
     founding: priceName(item.price).startsWith('founding'),
     until: item.current_period_end * 1000,
     ending: !!(best.cancel_at_period_end || best.cancel_at),

@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const Stripe = require('stripe');
 const b = require('../billing');
 
-const price = (id, nickname, interval) => ({ id, nickname, recurring: { interval, interval_count: 1 } });
+const price = (id, nickname, interval) => ({ id, nickname, unit_amount: 2999, recurring: { interval, interval_count: 1 } });
 const PRICES = [price('p1', 'standard monthly', 'month'), price('p2', 'standard yearly', 'year'), price('p3', 'founding monthly', 'month'), price('p4', 'founding yearly', 'year')];
 const sub = (status, p = PRICES[2], extra = {}) => ({ status, items: { data: [{ price: p, current_period_end: 2000000000 }] }, ...extra });
 
@@ -79,7 +79,7 @@ test('Plus switches on, survives a failed card, and switches off', async () => {
 });
 test('plan details are saved, and cancelling keeps Plus until the end date', async () => {
   const p = b.planFrom([sub('canceled'), sub('active', PRICES[3], { cancel_at_period_end: true })], 'test');
-  assert.deepEqual(p, { plus: true, mode: 'test', status: 'active', interval: 'year', founding: true, until: 2000000000000, ending: true });
+  assert.deepEqual(p, { plus: true, mode: 'test', status: 'active', interval: 'year', amount: 2999, founding: true, until: 2000000000000, ending: true });
 });
 test('unrelated, unknown and wrong-mode messages change nothing', async () => {
   const s = setup({ subs: [sub('active')] });
