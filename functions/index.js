@@ -1,4 +1,4 @@
-// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning a week with AI.
+// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning weeks and meals with AI.
 // The Stripe and Claude keys live in Firebase's secret store. Never put them in this file.
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
@@ -9,6 +9,7 @@ const Stripe = require('stripe');
 const { Anthropic } = require('@anthropic-ai/sdk');
 const billing = require('./billing');
 const planner = require('./planner');
+const meals = require('./meals');
 
 initializeApp();
 const STRIPE_KEY = defineSecret('STRIPE_KEY');
@@ -37,12 +38,12 @@ exports.createCheckout = forUser(billing.createCheckout);
 exports.createPortal = forUser(billing.createPortal);
 
 // TESTERS (in functions/.env, not in GitHub) lists the accounts that may use AI on a test subscription
-exports.planWeek = onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], timeoutSeconds: 60 }, async req => {
+const withAI = (fn, wait) => onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], timeoutSeconds: 120 }, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   try {
-    const ai = new Anthropic({ apiKey: ANTHROPIC_KEY.value().trim(), timeout: 25000, maxRetries: 1 });
+    const ai = new Anthropic({ apiKey: ANTHROPIC_KEY.value().trim(), timeout: wait, maxRetries: 1 });
     const testers = (process.env.TESTERS || '').split(',').map(x => x.trim()).filter(Boolean);
-    return await planner.planWeek({ ai, db: getFirestore(), testers }, { uid: req.auth.uid, data: req.data });
+    return await fn({ ai, db: getFirestore(), testers }, { uid: req.auth.uid, data: req.data });
   } catch (e) {
     if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
     // Never log what the person wrote
@@ -50,6 +51,8 @@ exports.planWeek = onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], timeoutSeco
     throw new HttpsError('internal', 'Couldn’t plan that just now. Please try again in a minute.');
   }
 });
+exports.planWeek = withAI(planner.planWeek, 25000);
+exports.planMeals = withAI(meals.planMeals, 45000);
 
 exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }

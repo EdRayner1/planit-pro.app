@@ -88,7 +88,7 @@ async function access({ db, testers }, uid) {
   const p = (await db.collection('plans').doc(uid).get()).data();
   const tester = testers.includes(uid);
   // A test subscription costs nothing, so it only counts for the people named as testers
-  if (!p || !p.plus || (p.mode !== 'live' && !tester)) throw new BillingError('permission-denied', 'Planning from a sentence is part of Plus.');
+  if (!p || !p.plus || (p.mode !== 'live' && !tester)) throw new BillingError('permission-denied', 'AI planning is part of Plus.');
   if (p.mode !== 'live') return { tester: true, limit: TEST_LIMIT, period: 'test' };
   if (p.status === 'trialing') return { limit: TRIAL_LIMIT, period: 'trial' };
   return { limit: LIMIT, period: new Date().toISOString().slice(0, 7) };
@@ -147,4 +147,4 @@ async function planWeek(ctx, { uid, data }) {
   }
 }
 
-module.exports = { planWeek, cleanWeek, checkReply, LIMIT, TRIAL_LIMIT };
+module.exports = { planWeek, cleanWeek, checkReply, access, take, giveBack, text, MODELS, LIMIT, TRIAL_LIMIT };

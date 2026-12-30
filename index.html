@@ -52,6 +52,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .md h2{margin:0;font-size:22px}
 .md.si{max-width:520px}.md.si ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:var(--mu)}.md.si ol b{color:var(--ink)}.md.si .pri{width:100%}
 .ask{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:20px;max-width:860px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}.ask h2{font-size:20px}.ask p{margin:0}.ask .sm{font-size:13px;color:var(--mu)}.ask textarea{width:100%;box-sizing:border-box;resize:vertical;font-size:16px}.ask ul{margin:0;padding:0;list-style:none}.ask li{padding:8px 0;border-bottom:1px solid var(--ln)}.ask .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask .err{color:var(--ci);font-weight:500}
+.ask fieldset{border:0;margin:0;padding:0;min-width:0}.ask legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}.mds{display:flex;flex-wrap:wrap;gap:6px 14px}.mds label{display:flex;gap:6px;align-items:center;min-height:32px}.mds input{width:18px;height:18px;accent-color:var(--ac)}.ask .form{margin:0}.ask .f input[type=text]{width:100%;box-sizing:border-box}.mli{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.mli>div{min-width:0;overflow-wrap:anywhere}.mli button{flex:none;min-height:34px;font-size:14px;padding:0 10px}
 .lnk.sil{padding:0;min-height:0;font-size:13px;margin-top:2px;align-self:flex-start}.md p{margin:0;color:var(--mu)}
 .md input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;width:100%;box-sizing:border-box}
 .md .ck{display:flex;gap:8px;align-items:center}
@@ -306,10 +307,10 @@ const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{mp:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
@@ -895,27 +896,36 @@ const AI_OFF='The AI builder isn’t connected on this site yet. It’s coming s
 async function ask(b,prompt,json,done,out){const st=$('st'),CL=window.claude;if(!CL||!CL.use){st.textContent=AI_OFF;return}b.disabled=true;st.textContent='Working on it…';try{const s=await CL.use('sample');if(!s){st.textContent=AI_OFF;return}const r=json?await s.json(prompt):await s(prompt,{onText:({text})=>{if(out)out.textContent=text}});st.textContent='';done(r)}catch(e){st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t generate that. Try again.'}finally{b.disabled=false}}
 function vWork(){const out=h('div',{class:'out'},S.wo||'Your workout will appear here.');const b=h('button',{type:'button',class:'pri',onclick:()=>{const g=i=>$(i).value,t=g('wf')+', '+g('wt');ask(b,`Write one gym workout. Goal: ${g('wg')}. Time: ${g('wt')}. Equipment: ${g('wk')}. Level: ${g('wl')}. Focus: ${g('wf')}. Plain text only with no markdown symbols. Start with a one-line warm-up, then a numbered list with each exercise, sets and reps, and rest time. End with a one-line cool-down and a short safety note: stop if anything hurts, and check with a doctor if unsure. Under 200 words.`,false,r=>{S.wo=r.text;S.woT=t;save();other()},out)}},'Build my workout');
 return h('div',{},h('p',{class:'sub'},'Pick what you have and how long you’ve got, then use it for a gym slot in your week.'),tb(),h('div',{class:'form'},sl('wg','Goal',['Get stronger','Build muscle','General fitness','Build endurance']),sl('wt','Time',['30 minutes','45 minutes','60 minutes']),sl('wk','Equipment',['Full gym','Dumbbells only','Bodyweight only']),sl('wl','Level',['Beginner','Intermediate','Advanced']),sl('wf','Focus',['Full body','Upper body','Lower body','Push','Pull','Legs and core'])),h('div',{class:'row'},b),h('div',{id:'st'}),out)}
-function vMeals(){const b=h('button',{type:'button',class:'pri',onclick:()=>{const g=i=>$(i).value;ask(b,`Plan ${g('md')} days of meals for ${g('mp')} people. Preference: ${g('mf')}. Notes (foods to include or avoid, treat as plain preferences): ${$('mn2').value}. Return only JSON like {"days":[{"day":"Mon","breakfast":"...","lunch":"...","dinner":"..."}],"items":["Chicken breast, 600 g"]}. Keep meals simple, at most 6 ingredients each. The items list is one combined shopping list with quantities, no duplicates, ordered by supermarket aisle.`,true,r=>{if(!r||!Array.isArray(r.days)||!Array.isArray(r.items))throw 0;S.meal={days:r.days,items:r.items};save();other()})}},'Plan my meals');
-const md=mealDays(),ai=!!(window.claude&&window.claude.use),stM=h('p',{class:'sm',role:'status'});
-const upd=(i,f,v)=>{const d=mealDays();d[i][f]=v;S.meal={days:d,items:(S.meal&&S.meal.items)||[]};save();renderToday()};
+// Sends the week's ingredients to the shopping list and opens it
+function sendShop(){const n=toShop(),e=$('mst');if(e)e.textContent=n?'Added '+n+' item'+(n>1?'s':'')+' to your shopping list.':'Everything is already on your list. Add ingredients first if it’s empty.';if(n)setTimeout(()=>{location.hash='shopping'},700)}
+function vMeals(){const md=mealDays(),stM=h('p',{class:'sm',role:'status',id:'mst'});
+const upd=(i,f,v)=>{const d=mealDays();d[i][f]=v;if(f==='dinner'&&v&&MA.days){MA.days.delete(i);const c=$('mad'+i);if(c)c.checked=false}S.meal={days:d,items:(S.meal&&S.meal.items)||[]};save();renderToday()};
 const rows=D.map((n,i)=>{const d=md[i],idn='mdn'+i,idi='mdi'+i,td=i===ti();
 return h('div',{class:'mrow'+(td?' tdy':'')},h('div',{class:'mday'},h('b',{},n.slice(0,3)),td?h('small',{},'Today'):null),
 h('div',{class:'f'},h('label',{for:idn,class:'vh'},n+' dinner'),h('input',{id:idn,type:'text',maxlength:80,value:d.dinner||'',placeholder:'Dinner, e.g. Chilli con carne',onchange:e=>upd(i,'dinner',e.target.value.trim())})),
-h('div',{class:'f'},h('label',{for:idi,class:'vh'},n+' ingredients'),h('input',{id:idi,type:'text',maxlength:240,value:d.ing||'',placeholder:'Ingredients, separated by commas',onchange:e=>upd(i,'ing',e.target.value.trim())})),
+h('div',{class:'f'},h('label',{for:idi,class:'vh'},n+' ingredients'),h('input',{id:idi,type:'text',maxlength:400,value:d.ing||'',placeholder:'Ingredients, separated by commas',onchange:e=>upd(i,'ing',e.target.value.trim())})),
 d.breakfast||d.lunch?h('p',{class:'sm mx'},[d.breakfast?'Breakfast: '+d.breakfast:'',d.lunch?'Lunch: '+d.lunch:''].filter(Boolean).join(' · ')):null)});
-const send=()=>{const n=toShop();stM.textContent=n?'Added '+n+' item'+(n>1?'s':'')+' to your shopping list.':'Everything is already on your list. Add ingredients above first if it’s empty.';if(n)setTimeout(()=>{location.hash='shopping'},700)};
-return h('div',{},h('p',{class:'sub'},'Plan your dinners for the week. They show up in My week and on your Today card, and one tap sends the ingredients to your shopping list.'),tb(),
+return h('div',{},h('p',{class:'sub'},'Plan your dinners for the week. They show up in My week and on your Today card, and one tap sends the ingredients to your shopping list.'),tb(),h('div',{id:'mab'},maEl()),
 h('div',{class:'mgrid'},rows),
-h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:send},'Add ingredients to shopping list'),h('button',{type:'button',onclick:()=>{if(confirm('Clear every meal on this plan?')){S.meal=null;save();other()}}},'Clear meals')),stM,
-ai?h('details',{class:'aip'},h('summary',{},'Or let AI plan it for you'),h('div',{class:'form'},sl('md','Days',['7','5','3']),sl('mp','People',['1','2','3','4']),sl('mf','Preference',['No preference','Vegetarian','High protein','Budget friendly','Quick, under 30 minutes']),h('div',{class:'f'},h('label',{for:'mn2'},'Foods to include or avoid (optional)'),h('input',{id:'mn2',type:'text',maxlength:120}))),h('div',{class:'row'},b)):null,h('div',{id:'st'}))}
+h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:sendShop},'Add ingredients to shopping list'),h('button',{type:'button',onclick:()=>{if(confirm('Clear every meal on this plan?')){S.meal=null;save();other()}}},'Clear meals')),stM,
+h('div',{id:'st'}))}
 // Meal plan as 7 weekday rows {day, dinner, ing, breakfast, lunch}. Older AI plans name days "Mon", "Tuesday" or "Day 1".
 function mealDays(){const src=S.meal&&Array.isArray(S.meal.days)?S.meal.days:[],byName=D.map(n=>src.find(d=>String(d.day||'').toLowerCase().startsWith(n.slice(0,3).toLowerCase())));
 const named=byName.some(Boolean);return D.map((n,i)=>{const d=(named?byName[i]:src[i])||{};return{day:n.slice(0,3),dinner:d.dinner||'',ing:d.ing||'',breakfast:d.breakfast||'',lunch:d.lunch||''}})}
 const mealFor=i=>{const d=mealDays()[i];return d&&d.dinner?d:null};
 const MEALSLOT=/\b(dinner|tea|supper|cook)/i;
 // Send ingredients (each day's list, plus any AI shopping list) to the shopping list, skipping ones already on it
-function toShop(){let n=0;const add=(t,f)=>{t=String(t).trim();if(!t||S.shop.some(s=>s.n.toLowerCase()===t.toLowerCase()))return;S.shop.push(f?{n:t,x:0,f}:{n:t,x:0});n++};
-mealDays().forEach(d=>(d.ing||'').split(',').forEach(t=>add(t,d.dinner)));((S.meal&&S.meal.items)||[]).forEach(t=>add(t));if(n)save();return n}
+const one1=w=>w.replace(/(tomato|potato)es$/,'$1').replace(/ies$/,'y').replace(/([^s])s$/,'$1');
+function ingParse(t){t=String(t).trim().replace(/\s+/g,' ');const m=t.match(/^(\d+(?:\.\d+)?)\s*(?:(kg|g|ml|l|tbsp|tsp|tins?|packs?|cloves?|slices?)\s+)?(\D.*)$/i);if(!m)return{k:t.toLowerCase(),t,n:0};
+let n=+m[1],u=(m[2]||'').toLowerCase();if(u==='kg'){n*=1000;u='g'}else if(u==='l'){n*=1000;u='ml'}else if(u.length>3)u=one1(u);return{k:u+'|'+m[3].toLowerCase().split(' ').map(one1).join(' '),n,u,name:m[3],t}}
+const many=w=>/(s|i|fish|rice|garlic)$/i.test(w)?w:/(tomato|potato)$/i.test(w)?w+'es':/[^aeiou]y$/i.test(w)?w.slice(0,-1)+'ies':w+'s';
+function ingText(x){if(!x.n||x.c===1)return x.t;const r=v=>String(Math.round(v*100)/100);if((x.u==='g'||x.u==='ml')&&x.n>=1000)return r(x.n/1000)+(x.u==='g'?' kg ':' l ')+x.name;
+return r(x.n)+(x.u?' '+x.u+(x.n>1&&/^(tin|pack|clove|slice)$/.test(x.u)?'s':''):'')+' '+(!x.u&&x.n>1&&x.big<=1?many(x.name):x.name)}
+function toShop(){let c=0;const all=new Map(),add=(t,f)=>{if(!String(t).trim())return;const p=ingParse(t),e=all.get(p.k);if(!e){all.set(p.k,{...p,c:1,big:p.n,f:f?[f]:[]});return}if(f&&!e.f.includes(f))e.f.push(f);if(p.n){e.c++;if(p.n>e.big){e.big=p.n;e.name=p.name}e.n+=p.n}};
+mealDays().forEach(d=>(d.ing||'').split(',').forEach(t=>add(t,d.dinner)));((S.meal&&S.meal.items)||[]).forEach(t=>add(t));
+all.forEach(x=>{const n=ingText(x),f=x.f.join(', ');if(S.shop.some(s=>s.n.toLowerCase()===n.toLowerCase()))return;
+// Same ingredient, new amount: update the line that came from the meal plan, unless it's already ticked
+const o=S.shop.find(s=>!s.x&&s.k===x.k);if(o){o.n=n;if(f)o.f=f}else S.shop.push({n,x:0,k:x.k,...(f?{f}:{})});c++});if(c)save();return c}
 function vShop(){const add=()=>{const v=$('ni').value.trim();if(v){S.shop.push({n:v,x:0});save();other();$('ni').focus()}};
 const ls=S.shop.length?S.shop.map((s,i)=>h('div',{class:'li'+(s.x?' done':'')},h('input',{type:'checkbox',id:'s'+i,checked:!!s.x,onchange:()=>{s.x=s.x?0:1;save();other()}}),h('label',{for:'s'+i},s.n,s.f?h('small',{class:'sf'},' for '+s.f):null),h('button',{type:'button','aria-label':'Remove '+s.n,onclick:()=>{S.shop.splice(i,1);save();other()}},'Remove'))):[h('p',{class:'sub'},'Your list is empty. Add items here, or plan meals and send the ingredients over.')];
 return h('div',{},tb(),h('div',{id:'st'}),h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'ni'},'Add an item'),h('input',{id:'ni',type:'text',maxlength:80,onkeydown:e=>{if(e.key==='Enter')add()}})),h('button',{type:'button',class:'pri',onclick:add},'Add'),h('button',{type:'button',onclick:()=>{S.shop=S.shop.filter(s=>!s.x);save();other()}},'Clear ticked items')),h('div',{},ls))}
@@ -928,7 +938,7 @@ const PAY=()=>PAY_LIVE||PT,isPlus=()=>!!(PLAN&&PLAN.plus&&(PLAN.mode==='live'||P
 // Reads ?plustest= and Stripe's ?plus= from the address, then tidies the address
 function plusQuery(){const q=new URLSearchParams(location.search),t=q.get('plustest'),b=q.get('plus');if(t===null&&b===null)return;if(t!==null){PT=t==='1';flag(PTEST,PT)}if(b==='done'||b==='cancelled'||b==='ended')PBACK=b;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 // Watches plans/{uid}, which only the server can write, so Plus switches on by itself after checkout
-async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;askReset();if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other();else if(cur==='week')renderAsk()},()=>{})}catch(e){}}
+async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;askReset();maReset();if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other();else if(cur==='week')renderAsk();else if(cur==='meals')renderMA()},()=>{})}catch(e){}}
 // Asks the server for a Stripe page (checkout or manage) and goes there. Card details are only ever typed on Stripe.
 async function toStripe(name,data,btn){const was=btn.textContent;btn.disabled=true;btn.textContent='Opening…';PERR='';try{const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js'),r=await f.httpsCallable(f.getFunctions(app,'europe-west2'),name)(data);location.href=r.data.url}
 catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|failed-precondition|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t open the payment page. Please try again in a minute.';document.querySelectorAll('.perr').forEach(x=>{x.textContent=PERR})}}
@@ -938,11 +948,12 @@ catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|f
 const askNew=()=>({st:'',t:'',err:'',left:null,limit:null,r:null,undo:null,msg:'',n:0});
 let ASK=askNew();
 function askReset(){const n=ASK.n+1;ASK=askNew();ASK.n=n;renderAsk(true)}
-async function askServer(data){const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js');return(await f.httpsCallable(f.getFunctions(app,'europe-west2'),'planWeek')(data)).data}
+async function askServer(data,name='planWeek'){const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js');return(await f.httpsCallable(f.getFunctions(app,'europe-west2'),name,{timeout:120000})(data)).data}
 // Only what the AI needs: slots, lists and this week's events. No name, email, check-ins, notes or reflections
 const askVal=(wo,i,j)=>wo?nxVal(i,j):S.d[i][j].v||'';
 function askWeek(wo){const W=wkDates(wo),t=ti();return{lists:S.pools,days:S.r.map((d,i)=>({past:!wo&&i<t,today:!wo&&i===t,slots:d.map((s,j)=>({time:s.t,name:s.n,list:s.p||'',now:s.p?askVal(wo,i,j):'',done:!wo&&!!S.d[i][j].x})),events:(rd(tkey(W[i])).ev||[]).map(e=>({time:e.t||'',name:e.n}))}))}}
-async function askPeek(){if(ASK.left!==null||ASK.pk)return;ASK.pk=1;const n=ASK.n;try{const r=await askServer({peek:true});if(n===ASK.n&&ASK.left===null){ASK.left=r.left;ASK.limit=r.limit;const e=$('askl');if(e)e.textContent=askLeft()}}catch(e){}}
+async function askPeek(){if(ASK.left!==null||ASK.pk)return;ASK.pk=1;const n=ASK.n;try{const r=await askServer({peek:true});if(n===ASK.n&&ASK.left===null){ASK.left=r.left;ASK.limit=r.limit;askShow()}}catch(e){}}
+const askShow=()=>document.querySelectorAll('.askl').forEach(e=>{e.textContent=askLeft()});
 const askLeft=()=>ASK.left===null?'':ASK.left+' of '+ASK.limit+' AI requests left';
 async function askGo(){const t=ASK.t.trim();if(t.length<3){ASK.err='Tell me a little about your week first.';renderAsk(true);$('askt').focus();return}
 const n=++ASK.n,wo=WO,dates=wkDates(wo).map(tkey);ASK.st='busy';ASK.err='';renderAsk(true);
@@ -968,7 +979,7 @@ function renderAsk(force){const b=$('ask');if(!b)return;if(WO<0||!USER||!PAY()||
 // Switching between this week and next keeps the sentence but drops an unused preview
 if(ASK.wo!==WO){if(ASK.wo!==undefined){ASK.n++;ASK.st='';ASK.r=ASK.undo=null;ASK.err=ASK.msg=''}ASK.wo=WO;force=true}
 if(!force&&b.firstChild)return; // keep what's being typed
-const hd=t=>h('h2',{id:'askh',tabindex:'-1'},t),sm=(...t)=>h('p',{class:'sm'},...t),left=()=>h('span',{class:'sm',id:'askl'},askLeft());let k;
+const hd=t=>h('h2',{id:'askh',tabindex:'-1'},t),sm=(...t)=>h('p',{class:'sm'},...t),left=()=>h('span',{class:'sm askl'},askLeft());let k;
 if(ASK.st==='see'){const r=ASK.r,rows=[...r.changes.map(c=>({d:c.day,t:c.time,x:[c.name+': ',c.from?h('span',{},c.from+' → '):null,h('b',{},c.to)]})),...r.events.map(e=>({d:e.day,t:e.time,x:[h('b',{},e.name),', added to your calendar']}))].sort((a,b)=>a.d-b.d||(a.t||'').localeCompare(b.t||''));
 k=[hd('Here’s what would change'),h('ul',{},rows.map(o=>h('li',{},h('b',{},D[o.d]+(o.t?' '+o.t:'')),' · ',o.x))),r.note?h('p',{},r.note):null,sm('Nothing has changed yet. Everything else stays as it is.'),
 h('div',{class:'acts'},h('button',{type:'button',class:'pri',onclick:askUse},'Use this plan'),h('button',{type:'button',onclick:()=>{ASK.st='';renderAsk(true);$('askt').focus()}},'Cancel'),left())]}
@@ -979,6 +990,57 @@ ASK.err?h('p',{class:'err',role:'alert'},ASK.err):ASK.msg?h('p',{role:'status'},
 h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:askGo},busy?'Planning…':WO?'Plan next week':'Plan my week'),busy?null:h('button',{type:'button',class:'lnk',onclick:()=>{WO=WO?0:1;render();$('askt').focus()}},WO?'Plan this week instead':'Plan next week instead'),busy?h('span',{class:'sm',role:'status'},'This usually takes a few seconds.'):left()),
 h('p',{class:'sm',id:'askp'},'You’ll see the changes before anything happens. Your sentence, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
 b.replaceChildren(h('section',{class:'ask','aria-labelledby':'askh'},k))}
+// ---------- Plus: AI meal plans ----------
+// The server plans and checks the dinners (functions/meals.js). MA.st: '' choosing, 'busy' waiting, 'see' preview, 'done' applied.
+// S.mp remembers people, style and foods to avoid
+const maNew=()=>({st:'',wo:ti()>4?1:0,days:null,extra:'',err:'',msg:'',r:null,undo:null,sw:[],no:[],n:0});
+let MA=maNew();
+function maReset(){const n=MA.n+1;MA=maNew();MA.n=n;renderMA(true)}
+const MSTY=['No preference','Quick, under 30 minutes','Budget friendly','High protein','Vegetarian','Vegan'];
+const maFree=()=>{const md=mealDays();return new Set(D.map((_,i)=>i).filter(i=>!md[i].dinner&&(MA.wo||i>=ti())))};
+const maErr=e=>/resource-exhausted|permission-denied|invalid-argument|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t plan meals just now. Please try again in a minute.';
+const maReq=(wo,days,others)=>({week:askWeek(wo),days,others,people:S.mp.people||2,style:S.mp.style||MSTY[0],avoid:S.mp.avoid||'',extra:MA.extra});
+async function maGo(){const days=[...MA.days].sort();if(!days.length){MA.err='Tick at least one day first.';renderMA(true);return}
+const n=++MA.n,wo=MA.wo,md=mealDays(),dates=wkDates(wo).map(tkey);MA.st='busy';MA.err=MA.msg='';MA.no=[];renderMA(true);
+try{const r=await askServer(maReq(wo,days,md.filter((d,i)=>d.dinner&&!days.includes(i)).map(d=>d.dinner)),'planMeals');if(n!==MA.n)return;ASK.left=r.left;ASK.limit=r.limit;
+r.dates=dates;r.wo=wo;r.was=md;MA.r=r;MA.st=r.meals.length?'see':'';if(!MA.st)MA.err=r.note||'There’s nothing to plan for those days: '+r.skipped.map(x=>D[x.day]+(x.why?' ('+x.why+')':'')).join(', ')+'.'}
+catch(e){if(n!==MA.n)return;MA.st='';MA.err=maErr(e)}
+renderMA(true);const f=$('mah');if(f)f.focus()}
+// Days that use up this dinner's leftovers: nothing to buy, soon after, and a shared word in the name
+const maLeft=(r,m)=>{const w=x=>x.dinner.toLowerCase().split(/[^a-z]+/).filter(y=>y.length>3&&!/^leftover/.test(y)),a=w(m);return m.ing?r.meals.filter(y=>!y.ing&&y.day>m.day&&y.day<=m.day+2&&w(y).some(z=>a.includes(z))):[]};
+async function maSwap(m){const n=++MA.n,r=MA.r,go=[m,...maLeft(r,m)],ds=go.map(y=>y.day);MA.sw=ds;MA.err='';MA.no.push(...go.map(y=>y.dinner));renderMA(true);
+try{const x=await askServer(maReq(r.wo,ds,[...r.was.filter((d,i)=>d.dinner&&!r.meals.some(y=>y.day===i)).map(d=>d.dinner),...r.meals.filter(y=>!go.includes(y)).map(y=>y.dinner),...MA.no]),'planMeals');if(n!==MA.n)return;ASK.left=x.left;ASK.limit=x.limit;
+if(x.meals.some(y=>y.day===m.day)){r.meals=[...r.meals.filter(y=>!go.includes(y)),...x.meals];r.skipped=[...r.skipped,...x.skipped]}else MA.err='Couldn’t find another dinner for '+D[m.day]+'. Try again, or change what you asked for.'}
+catch(e){if(n!==MA.n)return;MA.err=maErr(e)}
+MA.sw=[];renderMA(true);const f=$('mas'+m.day);if(f)f.focus()}
+const maPut=(d,i,x)=>{d[i].dinner=x.dinner;d[i].ing=x.ing};
+function maUse(){const r=MA.r,d=mealDays(),u={m:[],none:!S.meal};let miss=0;
+if(tkey(wkDates(r.wo)[0])!==r.dates[0]){MA.st='';MA.err='A new week has started since you asked. Please ask again.';renderMA(true);return}
+r.meals.forEach(m=>{const w=r.was[m.day];if(d[m.day].dinner!==w.dinner||d[m.day].ing!==w.ing){miss++;return}maPut(d,m.day,m);u.m.push({day:m.day,to:m,from:w})});
+S.meal={days:d,items:(S.meal&&S.meal.items)||[]};MA.undo=u;MA.st='done';MA.msg=(u.m.length===1?'1 dinner is':u.m.length+' dinners are')+' on your meal plan.'+(miss?' '+(miss===1?'One day was':miss+' days were')+' left alone because you’d changed '+(miss===1?'it':'them')+' since.':'');
+save();other();$('mah').focus()}
+// Undo leaves alone any dinner edited since
+function maUndo(){const u=MA.undo,d=mealDays();u.m.forEach(x=>{if(d[x.day].dinner===x.to.dinner&&d[x.day].ing===x.to.ing)maPut(d,x.day,x.from)});
+const items=(S.meal&&S.meal.items)||[];S.meal=u.none&&!items.length&&d.every(x=>!x.dinner&&!x.ing)?null:{days:d,items};MA.undo=null;MA.st='';MA.days=null;MA.msg='Undone. Your meal plan is back as it was.';save();other();$('mah').focus()}
+function renderMA(force){const b=$('mab');if(!b)return;if(!force&&b.firstChild)return;b.replaceChildren(...maEl())}
+function maEl(){if(!USER||!PAY()||!isPlus())return[];
+const hd=t=>h('h2',{id:'mah',tabindex:'-1'},t),sm=(...t)=>h('p',{class:'sm'},...t),left=()=>h('span',{class:'sm askl'},askLeft()),err=()=>MA.err?h('p',{class:'err',role:'alert'},MA.err):MA.msg&&MA.st===''?h('p',{role:'status'},MA.msg):null;
+const label=()=>h('p',{class:'sm'},S.mp.avoid?h('b',{},'Avoiding: '+S.mp.avoid+'. '):null,'AI can get ingredients wrong. If you have an allergy, always check the labels.');let k;
+if(MA.st==='see'){const r=MA.r,sw=MA.sw.length>0;k=[hd('Dinners for '+(r.wo?'next':'this')+' week'),h('ul',{},[...r.meals.map(m=>[m.day,h('li',{class:'mli'},h('div',{},h('b',{},D[m.day]),' · ',MA.sw.includes(m.day)?'Finding something else…':h('b',{},m.dinner),MA.sw.includes(m.day)?null:[m.why?sm(m.why):null,sm(m.ing||'Nothing to buy'),r.was[m.day].dinner?sm('Replaces '+r.was[m.day].dinner):null]),h('button',{type:'button',id:'mas'+m.day,disabled:sw,'aria-label':'Swap '+D[m.day]+', '+m.dinner,onclick:()=>maSwap(m)},'Swap'))]),
+...r.skipped.map(x=>[x.day,h('li',{},h('b',{},D[x.day]),' · No dinner planned'+(x.why?': '+x.why:''))])].sort((a,b)=>a[0]-b[0]).map(x=>x[1])),r.note?h('p',{},r.note):null,err(),label(),sm('Nothing has changed yet. Each swap uses one AI request.'),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:sw,onclick:maUse},'Use these meals'),h('button',{type:'button',onclick:()=>{MA.n++;MA.sw=[];MA.st='';MA.err='';renderMA(true);$('mah').focus()}},'Cancel'),left())]}
+else if(MA.st==='done')k=[hd('Your dinners are planned'),h('p',{role:'status'},MA.msg+' You can change any of them below.'),label(),h('div',{class:'acts'},h('button',{type:'button',class:'pri',onclick:sendShop},'Add ingredients to shopping list'),h('button',{type:'button',onclick:maUndo},'Undo'),h('button',{type:'button',onclick:()=>{MA.st='';MA.undo=null;MA.days=null;MA.msg='';renderMA(true);$('mah').focus()}},'Plan more'),left())];
+else{const busy=MA.st==='busy',md=mealDays();if(!MA.days)MA.days=maFree();
+const pick=(l,id,o,v,f)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id,disabled:busy,onfocus:askPeek,onchange:e=>f(e.target.value)},o.map(([x,t])=>h('option',{value:x,selected:String(x)===String(v)},t))));
+const txt=(l,id,v,ph,f)=>h('div',{class:'f'},h('label',{for:id},l),h('input',{id,type:'text',maxlength:200,value:v,placeholder:ph,disabled:busy,onfocus:askPeek,oninput:e=>f(e.target.value)}));
+k=[hd('Plan my dinners'),sm('Dinners that fit your week: quick ones on busy evenings, and none when you’re out.'),
+h('div',{class:'form'},pick('Which week','maw',[[0,'This week'],[1,'Next week']],MA.wo,v=>{MA.wo=+v;MA.days=null;renderMA(true);$('maw').focus()}),
+pick('People','map',[1,2,3,4,5,6,7,8].map(x=>[x,x]),S.mp.people||2,v=>{S.mp.people=+v;save()}),pick('Style','mat',MSTY.map(x=>[x,x]),S.mp.style||MSTY[0],v=>{S.mp.style=v;save()}),
+txt('Foods to avoid (we’ll remember these)','maa',S.mp.avoid||'','For example: nuts, mushrooms',v=>{S.mp.avoid=v.trim();clearTimeout(MA.tm);MA.tm=setTimeout(save,600)}),txt('Anything else? (optional)','mae',MA.extra,'For example: use up the chicken in the fridge',v=>{MA.extra=v})),
+h('fieldset',{},h('legend',{},'Days to plan'),h('div',{class:'mds'},D.map((n,i)=>{const gone=!MA.wo&&i<ti();return gone?null:h('label',{},h('input',{type:'checkbox',id:'mad'+i,disabled:busy,checked:MA.days.has(i),onfocus:askPeek,onchange:e=>{if(e.target.checked)MA.days.add(i);else MA.days.delete(i)}}),h('span',{},n.slice(0,3),md[i].dinner?h('span',{class:'sm'},' (replaces '+md[i].dinner+')'):null))}))),err(),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:maGo},busy?'Planning…':'Plan my dinners'),busy?h('span',{class:'sm',role:'status'},'A full week usually takes 15 to 20 seconds.'):left()),label(),
+sm('Your choices above, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
+return[h('section',{class:'ask','aria-labelledby':'mah'},k)]}
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
 const cancelBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{cancel:true},e.currentTarget)},'Cancel Plus');
 const perr=()=>h('p',{class:'fine err perr',role:'alert'});
