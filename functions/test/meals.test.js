@@ -51,7 +51,11 @@ test('if the replacement is no better, or fails, the day is left empty', async (
 });
 test('a forgotten day is asked for again', async () => {
   const s = setup([reply([meal(0, 'Chilli')]), reply([meal(1, 'Dal')])]), r = await m.planMeals(s.ctx, ask());
-  assert.deepEqual(r.meals.map(x => x.dinner), ['Chilli', 'Dal']); assert.deepEqual(JSON.parse(s.calls[1].messages[0].content).plan_days, [1]); assert.equal(r.left, 59);
+  assert.deepEqual(r.meals.map(x => x.dinner), ['Chilli', 'Dal']); assert.deepEqual(JSON.parse(s.calls[1].messages[0].content).plan_days, [{ day: 1, name: 'Tuesday' }]); assert.equal(r.left, 59);
+});
+test('one answer to a one-day swap counts even with the wrong day number', async () => {
+  const s = setup([reply([meal(2, 'Dal')])]), r = await m.planMeals(s.ctx, ask({ days: [1] }));
+  assert.deepEqual(r.meals.map(x => [x.day, x.dinner]), [[1, 'Dal']]); assert.equal(s.calls.length, 1);
 });
 test('a dish name is judged by what is in it', () => {
   const h = (dinner, items) => !!m.hasAvoided({ dinner, ingredients: items.map(item => ({ item })) }, m.avoidWords('gluten', ''));

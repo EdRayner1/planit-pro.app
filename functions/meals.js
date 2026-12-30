@@ -8,7 +8,7 @@ const UNITS = ['', 'g', 'ml', 'tbsp', 'tsp', 'tin', 'pack', 'clove', 'slice'];
 
 const SYSTEM = `You plan dinners that fit around someone's week, for a home cook in the UK.
 
-You get JSON with: "week" (their slots and calendar events for each day), "plan_days" (the day numbers that need a dinner), "people", "style", "avoid" (foods they must not have), "extra" (their own wishes), "other_dinners" (dinners already planned on other days, or that they turned down).
+You get JSON with: "week" (their slots and calendar events for each day), "plan_days" (the days that need a dinner; copy each "day" number exactly into your answer), "people", "style", "avoid" (foods they must not have), "extra" (their own wishes), "other_dinners" (dinners already planned on other days, or that they turned down).
 
 Return:
 - "meals": one dinner for each day in "plan_days", except days you skip.
@@ -110,6 +110,8 @@ function ingredient(i) {
 }
 function checkMeals(r, days, bad) {
   const meals = [], skipped = [], refused = [];
+  // Asked for one day and got one answer: it's for that day, even if the number is wrong
+  if (r && days.length === 1) for (const l of [r.meals, r.skipped]) if (Array.isArray(l) && l.length === 1) l[0].day = days[0];
   for (const m of (r && Array.isArray(r.meals)) ? r.meals : []) {
     const dinner = text(m.dinner, 80), ingredients = (Array.isArray(m.ingredients) ? m.ingredients : []).slice(0, 12);
     if (!days.includes(m.day) || !dinner || meals.some(x => x.day === m.day)) continue;
@@ -142,7 +144,7 @@ async function planMeals(ctx, { uid, data }) {
     const res = await ctx.ai.messages.create({
       model, max_tokens: 10000, system: SYSTEM,
       output_config: { effort, format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: JSON.stringify(body) }],
+      messages: [{ role: 'user', content: JSON.stringify({ ...body, plan_days: body.plan_days.map(d => ({ day: d, name: week.days[d].name })) }) }],
     });
     used.input += res.usage.input_tokens; used.output += res.usage.output_tokens;
     if (res.stop_reason !== 'end_turn') throw new Error('AI stopped early: ' + res.stop_reason);
