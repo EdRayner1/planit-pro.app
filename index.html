@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://planit-pro.app/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
 <style>
-:root{--bg:#F4F6F5;--sf:#FFFFFF;--ink:#16211F;--mu:#4C5A57;--ln:#C9D3D0;--ac:#0E6B5F;--on:#FFFFFF;--tt:#D9EEEA;--ti:#0B4F46;--ct:#FBE3DB;--ci:#7A3220;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1715;--sf:#172220;--ink:#E8EFED;--mu:#A5B5B1;--ln:#2E3F3B;--ac:#4FC2B1;--on:#0F1715;--tt:#1D3B36;--ti:#BDE8E0;--ct:#3D241D;--ci:#F5B8A5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1715;--sf:#172220;--ink:#E8EFED;--mu:#A5B5B1;--ln:#2E3F3B;--ac:#4FC2B1;--on:#0F1715;--tt:#1D3B36;--ti:#BDE8E0;--ct:#3D241D;--ci:#F5B8A5;color-scheme:dark}
+:root{--bg:#F4F6F5;--sf:#FFFFFF;--ink:#16211F;--mu:#4C5A57;--ln:#C9D3D0;--ac:#0E6B5F;--on:#FFFFFF;--tt:#D9EEEA;--ti:#0B4F46;--ct:#FBE3DB;--ci:#7A3220;--k-work:#DCE9FA;--i-work:#153E75;--k-food:#FBE4D0;--i-food:#75370B;--k-fit:#DDF0D8;--i-fit:#24521B;--k-ppl:#FADDE8;--i-ppl:#7C1F47;--k-trip:#FBEFBF;--i-trip:#5A4300;--k-home:#E8E1F8;--i-home:#46307E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1715;--sf:#172220;--ink:#E8EFED;--mu:#A5B5B1;--ln:#2E3F3B;--ac:#4FC2B1;--on:#0F1715;--tt:#1D3B36;--ti:#BDE8E0;--ct:#3D241D;--ci:#F5B8A5;--k-work:#1B2F4A;--i-work:#BBD6F8;--k-food:#43290F;--i-food:#F8C79C;--k-fit:#1D3A1C;--i-fit:#BDE3B3;--k-ppl:#43202F;--i-ppl:#F6BBD0;--k-trip:#3B3210;--i-trip:#EFD97E;--k-home:#2F2747;--i-home:#D3C5F5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1715;--sf:#172220;--ink:#E8EFED;--mu:#A5B5B1;--ln:#2E3F3B;--ac:#4FC2B1;--on:#0F1715;--tt:#1D3B36;--ti:#BDE8E0;--ct:#3D241D;--ci:#F5B8A5;--k-work:#1B2F4A;--i-work:#BBD6F8;--k-food:#43290F;--i-food:#F8C79C;--k-fit:#1D3A1C;--i-fit:#BDE3B3;--k-ppl:#43202F;--i-ppl:#F6BBD0;--k-trip:#3B3210;--i-trip:#EFD97E;--k-home:#2F2747;--i-home:#D3C5F5;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter',system-ui,sans-serif}
 [hidden]{display:none!important}
@@ -37,9 +37,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .day h2{font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
 .day h2 small{font:500 13px 'Inter',sans-serif;color:var(--ac)}
 .slot{border-radius:10px;padding:8px 10px;border:1px solid var(--ln);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:56px;box-sizing:border-box}
-.slot .top{flex:1 1 240px;min-width:0}
-.slot.flex{background:var(--tt);border-color:transparent;color:var(--ti)}
-.slot.ppl{background:var(--ct);border-color:transparent;color:var(--ci)}
+.slot .top{flex:1 1 240px;min-width:0;align-items:center}
+/* Colours by part of life: see CATS */
+.k-work{background:var(--k-work);color:var(--i-work);border-color:transparent}.k-food{background:var(--k-food);color:var(--i-food);border-color:transparent}.k-fit{background:var(--k-fit);color:var(--i-fit);border-color:transparent}.k-ppl{background:var(--k-ppl);color:var(--i-ppl);border-color:transparent}.k-trip{background:var(--k-trip);color:var(--i-trip);border-color:transparent}.k-home{background:var(--k-home);color:var(--i-home);border-color:transparent}
+.kk{flex:none;margin-left:auto;align-self:center;border:0;background:none;padding:0;min-height:36px;min-width:36px;font-size:16px;line-height:1;text-align:center}button.kk{border-radius:8px}button.kk:hover{background:var(--sf)}.slot[class*=' k-'] .meal,.slot[class*=' k-'] .star{color:inherit}
+.key{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:0}.key span{padding:3px 9px;border-radius:999px}.dxi[class*=' k-']{padding:6px 10px;border-radius:8px}.dml.k-food{padding:6px 10px;border-radius:8px}.star+.kk{margin-left:0}.dx .lnk[class*=' k-'],.dml.k-food{color:var(--i-food)}.dx .lnk.k-fit{color:var(--i-fit)}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp button{text-align:left;min-height:44px}.kp button[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:1px;font-weight:600}
 .slot.done .n{text-decoration:line-through;opacity:.7}
 .top{display:flex;gap:8px;align-items:baseline}
 .top input{margin:0;width:18px;height:18px;align-self:center;accent-color:var(--ac)}
@@ -302,16 +305,16 @@ const sn=(f,c)=>[F('09:00','Wake up and breakfast'),X('10:00','Morning activity'
 const STARTER=[sw('Gym'),sw('Free evening'),sw('Run 5k'),sw('Gym'),sw('Free evening'),sn('See friends','Cook something new'),sn('See family','Batch cook for the week')];
 const POOLS={evening:['Gym','Swim','Run 5k','Short home workout','Read','Free evening'],cardio:['Run 5k','Run 10k','Brisk walk 5k','Cycle 20k','Rest day'],cook:['Cook something new','Batch cook for the week','Slow-cook project','Simple dinner'],free:['See friends','See family','Walk','Spontaneous night away','Rest']};
 const PN={evening:'Evening activities',cardio:'Exercise',cook:'Cooking',free:'Free time'};
-const EX=['Free evening','Short home workout'],PPL=['See friends','See parents','See family','Spontaneous night away'];
+const EX=['Free evening','Short home workout'];
 const K='planitpro-v2',T=(new Date().getDay()+6)%7;
 const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{mp:{},wp:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{mp:{},wp:{},cat:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.cat=r.cat&&typeof r.cat==='object'&&!Array.isArray(r.cat)?r.cat:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
@@ -427,17 +430,41 @@ const up=()=>{const q=mins+' minute '+fo.value+' home workout'+(ne.checked?' no 
 const ai=h('button',{type:'button',onclick:()=>{PD=tkey(new Date());close();location.hash='workout'}},'Build one with AI instead');
 const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'ht'},h('h2',{id:'ht'},'Find a home workout'),h('p',{},'Pick how long you have and what you fancy. Videos open in a new tab, so check one suits you before you start.'),h('div',{class:'acts',role:'group','aria-label':'Length'},bt),h('label',{for:'hf'},'Focus'),fo,h('label',{for:'hne',class:'ck'},ne,' No equipment'),pv,h('div',{class:'acts'},yt,gg),h('div',{class:'acts'},ai,h('button',{type:'button',onclick:close},'Close')));
 const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);up();bt[1].focus()}
+// ---------- Colours by part of life ----------
+// Each activity gets a colour from its words. S.cat holds the person's own choices: {'activity in lower case': key, or 'none'}
+const CATS={work:['Work or study','💼'],food:['Food','🍽️'],fit:['Fitness','💪'],ppl:['People','👥'],trip:['Trips','🧳'],home:['Home and rest','🏠']};
+// Checked from top to bottom, so "school run" is not a run and "home workout" is not rest
+const CATW=[['trip',/night away|weekend away|city break|holiday|vacation|day out|\btrip\b|\bflight|airport|travel|camping/],['home',/rest day|errand|housework|\bchores?\b/],
+['ppl',/school run|friend|famil|parent|\b(mum|dad|nan|gran|grandma|grandad|kids?|children|partner|wife|husband|brother|sister|baby)\b|date night|birthday|\bparty\b|wedding|\bpub\b|social/],
+['food',/breakfast|brunch|lunch|dinner|supper|\btea\b|\bmeals?\b|\bcook|\bbak(e|ing)\b|food shop|grocer|supermarket/],
+['fit',/\bgym|work ?out|exercis|cardio|\brun\b|running|\bjog|\bwalk|\bhik|cycl|\bbike|swim|yoga|pilates|stretch|football|rugby|cricket|tennis|badminton|golf|driving range|climb|danc|boxing|\bspin\b|\bsport|\d+ ?k\b/],
+['work',/\bwork(ing)?\b|\bjob\b|\bshift|office|meeting|commut|study|studies|studying|\bclass\b|lecture|\buni\b|college|school|revis|homework|\bcourse/],
+['home',/\brest\b|relax|wind down|\bbed|sleep|\bnap\b|shower|\bbath|wake|dress|\bread|\btv\b|film|movie|gaming|free (evening|time|morning|afternoon)|\bhome\b|clean|laundry|tidy|garden|meditat|journal|chill/]];
+const CATP={cardio:'fit',cook:'food'},ckey=t=>String(t||'').trim().toLowerCase();
+function catGuess(t,p){const k=ckey(t),m=CATW.find(c=>c[1].test(k));return m?m[0]:CATP[p]||''}
+function catOf(t,p){const o=Object.hasOwn(S.cat,ckey(t))?S.cat[ckey(t)]:null;return o==='none'?'':CATS[o]?o:catGuess(t,p)}
+// The colours on screen, for the key above the days
+let CSEEN=new Set();
+const kcls=c=>{if(c)CSEEN.add(c);return c?' k-'+c:''};
+const catKey=()=>{const L=Object.keys(CATS).filter(k=>CSEEN.has(k));return L.length?h('p',{class:'key','aria-label':'What the colours mean'},L.map(k=>h('span',{class:'k-'+k},h('span',{'aria-hidden':'true',style:'padding:0'},CATS[k][1]+' '),CATS[k][0]))):''};
+function catPop(t,p,id){const c=catOf(t,p),own=Object.hasOwn(S.cat,ckey(t));
+const close=()=>{ov.remove();document.removeEventListener('keydown',key);const e=$(id);if(e)e.focus({preventScroll:true})},key=e=>{if(e.key==='Escape')close()};
+const set=v=>{if(v===null)delete S.cat[ckey(t)];else S.cat[ckey(t)]=v;save();render();close()};
+const bt=Object.entries(CATS).map(([k,[n,e]])=>h('button',{type:'button',class:'k-'+k,'aria-pressed':k===c?'true':'false',onclick:()=>set(k)},h('span',{'aria-hidden':'true'},e+' '),n));
+const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'kph'},h('h2',{id:'kph'},'Pick a colour'),h('p',{},'“'+t+'” will be this colour everywhere in My week.'),h('div',{class:'kp'},bt,h('button',{type:'button','aria-pressed':c?'false':'true',onclick:()=>set('none')},'No colour')),h('div',{class:'acts'},own?h('button',{type:'button',onclick:()=>set(null)},'Choose for me'):null,h('button',{type:'button',onclick:close},'Close')));
+const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);(md.querySelector('[aria-pressed=true]')||bt[0]).focus()}
 function slot(i,j){const s=S.r[i][j],st=S.d[i][j],fl=!!s.p,id='c'+i+'_'+j;
 const cb=h('input',{type:'checkbox',id,checked:!!st.x,onchange:()=>{st.x=st.x?0:1;mark();save();render()}});
 const on=!!S.stars[s.n];
 const sb=on?h('span',{class:'star on','role':'img','aria-label':'Streak task',title:'Streak task. Change these under Streak tasks'},'★'):null;
 const ml=(MEALSLOT.test(s.n)||MEALSLOT.test(st.v||''))&&mealFor(i);
-const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n,ml?h('a',{href:'#meals',class:'meal',title:'Open meal plan'},' · '+ml.dinner):null),sb);
+const act=fl&&st.v?st.v:s.n,ca=catOf(act,s.p),kid='kk'+i+'_'+j,kb=h('button',{type:'button',class:'kk',id:kid,title:'Change colour','aria-label':'Colour for '+act+': '+(ca?CATS[ca][0]:'none')+'. Change',onclick:()=>catPop(act,s.p,kid)},ca?CATS[ca][1]:'🎨');
+const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n,ml?h('a',{href:'#meals',class:'meal',title:'Open meal plan'},' · '+ml.dinner):null),sb,kb);
 let ctl=null;
 if(fl){const o=[...(S.pools[s.p]||[])];if(st.v&&!o.includes(st.v))o.unshift(st.v);
 const sel=h('select',{id:'p'+i+'_'+j,'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();const n=$('p'+i+'_'+j);if(n)n.focus({preventScroll:true})}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
 ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,AWAY(st.v)?h('button',{type:'button',onclick:awayPop},'Plan it'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
-return h('div',{class:'slot '+(fl?(PPL.includes(st.v)?'ppl':'flex'):'fix')+(st.x?' done':'')},top,ctl)}
+return h('div',{class:'slot '+(fl?'flex':'fix')+kcls(ca)+(st.x?' done':'')},top,ctl)}
 function render(){
 renderAsk();renderToday();renderStk();wm();
 const WD=wkDates(WO),cw=WO===0,hs=WO<0?S.hist[tkey(WD[0])]:null;
@@ -447,7 +474,8 @@ const setupNudge=cw&&!S.rset?h('div',{class:'nudge',role:'region','aria-label':'
 $('sum').replaceChildren(setupNudge||'',!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',{},dn+' of '+tot),' done this week',tot?h('span',{class:'wsc',title:'Weekly score: the share of this week’s tasks you’ve ticked'},' · Score '+Math.round(dn/tot*100)+'%'):null),Object.keys(c).length?h('div',{},'Evenings: '+Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')):null,h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),over.length?h('div',{class:'warn'},over.map(k=>k+' is on '+c[k]+' evenings, over your limit of '+S.cap).join('. ')+'. Try Shuffle on one.'):null));
 const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'+(S.ci[k0]?' '+MOODS[S.ci[k0].m][0]:'')):S.ci[k0]?h('small',{title:'Checked in: '+MOODS[S.ci[k0].m][1]+(S.ci[k0].n?'. '+S.ci[k0].n:'')},MOODS[S.ci[k0].m][0]+' '+MOODS[S.ci[k0].m][1]):null),S.ci[k0]&&S.ci[k0].n?h('p',{class:'sub cinote'},'“'+S.ci[k0].n+'”'):null,rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,((hs&&hs.r)||S.r)[i].map((s,j)=>cw?slot(i,j):slotRO(i,j,hs)),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
 const tabs=h('div',{class:'dtabs wtabs',role:'group','aria-label':'Day to show'},D.map((n,i)=>{const td=cw&&i===ti();return h('button',{type:'button','aria-pressed':!WALL&&i===WDAY?'true':'false','aria-label':n+' '+WD[i].getDate()+(td?', today':''),class:td?'tdy':null,onclick:()=>{WALL=false;WDAY=i;render()}},n.slice(0,3),h('small',{},td?'Today':WD[i].getDate()))}),h('button',{type:'button','aria-pressed':WALL?'true':'false',class:'wall',onclick:()=>{WALL=true;render()}},'Whole week'));
-$('grid').replaceChildren(tabs,...(WALL?D.map((_,i)=>daySec(i)):[daySec(WDAY)]));
+CSEEN.clear();const days=WALL?D.map((_,i)=>daySec(i)):[daySec(WDAY)];
+$('grid').replaceChildren(tabs,catKey(),...days);
 $('pools').replaceChildren(listsEl(render))}
 // The lists flexible slots pick from. Shown on My week and My routine; re() redraws whichever page it's on.
 function listsEl(re){return h('details',{open:OPEN,ontoggle:e=>{OPEN=e.target.open}},h('summary',{},'Edit my lists'),h('p',{class:'sub'},'Flexible slots in your routine pick from these lists.'),h('div',{class:'pg'},Object.keys(S.pools).map(k=>h('div',{class:'f'},h('label',{for:'p'+k},PN[k]+' (one per line)'),h('textarea',{id:'p'+k,rows:7,onchange:e=>{S.pools[k]=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save();re()}},S.pools[k].join('\n')))),h('div',{class:'f'},h('label',{for:'cap'},'Most evenings with the same activity'),h('input',{id:'cap',type:'number',min:1,max:5,value:S.cap,onchange:e=>{S.cap=Math.max(1,Math.min(5,+e.target.value||3));save();re()}}))))}
@@ -848,7 +876,8 @@ const wkDates=off=>{const n=new Date();return[0,1,2,3,4,5,6].map(i=>new Date(n.g
 function openItem(it){const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);if(!e)return;keepK(it.k);KD[it.k].set(cp(e.d));save();location.hash=it.k}
 // Past weeks show the routine as it was then (hs.r); weeks saved before routines were editable fall back to today's
 function slotRO(i,j,hs){const s=((hs&&hs.r)||S.r)[i][j],v=hs?(hs.v[i]||[])[j]:WO===1?nxVal(i,j):S.d[i][j].v,x=hs?((hs.x[i]||[])[j]||0):null,fl=!!s.p,nm=fl&&v?s.n+': '+v:s.n,star=S.stars[s.n]?'★ ':'';
-return h('div',{class:'slot '+(fl?(PPL.includes(v)?'ppl':'flex'):'fix')+(x?' done':'')},h('div',{class:'top'},x===null?null:h('span',{'aria-hidden':'true'},x?'✓':'○'),x===null?null:h('span',{class:'vh'},x?'Done':'Not ticked'),h('span',{class:'t'},s.t),h('span',{class:'n'},star+nm)))}
+const ca=catOf(fl&&v?v:s.n,s.p);
+return h('div',{class:'slot '+(fl?'flex':'fix')+kcls(ca)+(x?' done':'')},h('div',{class:'top'},x===null?null:h('span',{'aria-hidden':'true'},x?'✓':'○'),x===null?null:h('span',{class:'vh'},x?'Done':'Not ticked'),h('span',{class:'t'},s.t),h('span',{class:'n'},star+nm),ca?h('span',{class:'kk',title:CATS[ca][0]},h('span',{'aria-hidden':'true'},CATS[ca][1]),h('span',{class:'vh'},CATS[ca][0])):null))}
 function sumOther(){const W=wkDates(WO),hs=WO<0?S.hist[tkey(W[0])]:null,f=(d,o)=>d.toLocaleDateString('en-GB',o),rng=f(W[0],{day:'numeric',month:'long'})+' to '+f(W[6],{day:'numeric',month:'long',year:'numeric'});
 let x='';if(hs){let t=0,dn=0;hs.x.forEach(r=>r.forEach(v=>{t++;dn+=v?1:0}));x=dn+' of '+t+' tasks done'}
 return h('div',{class:'sumi'},h('div',{},h('b',{},WO<0?'Past week':'Next week'),' · '+rng),h('div',{},WO>0?'Next week uses your current plan. Ticks start on Monday.':hs?x:'No tick history was saved for this week.'),h('button',{type:'button',class:'lnk',onclick:()=>{RW=WO;location.hash='reflect'}},'Reflect on this week'))}
@@ -856,10 +885,10 @@ const WL={'-1':'Past week','0':'This week','1':'Next week'};
 function wclose(){$('wm').hidden=true;$('nw').setAttribute('aria-expanded','false')}
 function wm(){$('wm').replaceChildren(...[-1,0,1].map(v=>h('button',{type:'button','aria-current':v===WO?'true':null,onclick:()=>{WO=v;wclose();render();$('nw').focus()}},WL[v])));$('nw').textContent=WL[WO]+' ▾'}
 function dayExtras(k){const di=dIdx(new Date(k+'T12:00')),mf=WO>=0?mealFor(di):null,shown=mf&&S.r[di].some((s,j)=>MEALSLOT.test(s.n)||MEALSLOT.test((S.d[di][j]||{}).v||''));
-return h('div',{},mf&&!shown?h('a',{href:'#meals',class:'dml'},'🍽 Dinner: '+mf.dinner):null,dayExtras0(k))}
+return h('div',{},mf&&!shown?h('a',{href:'#meals',class:'dml'+kcls('food')},'🍽 Dinner: '+mf.dinner):null,dayExtras0(k))}
 function dayExtras0(k){const y=rd(k),ev=[...(y.ev||[])].sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99')),its=y.items||[],nt=S.notes[k],any=ev.length||its.length||nt;
-return h('div',{class:'dx'},ev.map(e=>h('div',{class:'dxi'},h('span',{class:'t'},e.t||'Event'),h('span',{},e.n))),
-its.map(it=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('button',{type:'button',class:'lnk',disabled:!e,title:e?'Open':'No longer saved',onclick:()=>openItem(it)},e?e.t:it.t+' (no longer saved)')}),
+return h('div',{class:'dx'},ev.map(e=>h('div',{class:'dxi'+kcls(catOf(e.n))},h('span',{class:'t'},e.t||'Event'),h('span',{},e.n))),
+its.map(it=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('button',{type:'button',class:'lnk'+kcls(it.k==='workout'?'fit':'food'),disabled:!e,title:e?'Open':'No longer saved',onclick:()=>openItem(it)},e?e.t:it.t+' (no longer saved)')}),
 nt?h('div',{class:'dxn'},nt):null,
 h('button',{type:'button',class:'lnk',onclick:()=>{selD=k;yr=+k.slice(0,4);location.hash='year';setTimeout(()=>{const p=$('dp');if(p)p.focus()},80)}},any?'Edit this day':'Add to this day'))}
 let RW=0;
