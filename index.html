@@ -274,6 +274,14 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .auth .ft{text-align:center;color:var(--mu);font-size:14px;margin:0}
 .auth .ft a{color:var(--ac);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.fl.on{animation:fw 1.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes fw{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}}
+/* Phones, iPhones especially */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,select,input,label,summary{touch-action:manipulation}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;min-height:40px;border:1px solid var(--ln);border-radius:8px;padding:0 10px;background-color:var(--sf);text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.ov{top:0;right:0;bottom:0;left:0}
+.lnk.sil{border:0;background:none;color:inherit;text-decoration:underline;min-height:32px}
+@media(max-width:480px){main{padding:16px 16px 40px}.nv{margin-bottom:14px}h1{font-size:30px}.bar{margin-bottom:14px;gap:12px}#v-week .bar p{display:none}
+.dtabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dtabs button{min-width:0;padding-left:0;padding-right:0;font-size:15px}.dtabs .wall{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -445,14 +453,16 @@ const CATW=[['trip',/night away|weekend away|city break|holiday|vacation|day out
 ['fit',/\bgym|work ?out|exercis|cardio|\brun\b|running|\bjog|\bwalk|\bhik|cycl|\bbike|swim|yoga|pilates|stretch|football|rugby|cricket|tennis|badminton|golf|driving range|climb|danc|boxing|\bspin\b|\bsport|\d+ ?k\b/],
 ['work',/\bwork(ing)?\b|\bjob\b|\bshift|office|meeting|commut|study|studies|studying|\bclass\b|lecture|\buni\b|college|school|revis|homework|\bcourse/],
 ['home',/\brest\b|relax|wind down|\bbed|sleep|\bnap\b|shower|\bbath|wake|dress|\bread|\btv\b|film|movie|gaming|free (evening|time|morning|afternoon)|\bhome\b|clean|laundry|tidy|garden|meditat|journal|chill/]];
+// Object.hasOwn would stop the app on iPhones before iOS 15.4
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const CATP={cardio:'fit',cook:'food'},ckey=t=>String(t||'').trim().toLowerCase();
 function catGuess(t,p){const k=ckey(t),m=CATW.find(c=>c[1].test(k));return m?m[0]:CATP[p]||''}
-function catOf(t,p){const o=Object.hasOwn(S.cat,ckey(t))?S.cat[ckey(t)]:null;return o==='none'?'':CATS[o]?o:catGuess(t,p)}
+function catOf(t,p){const o=hasOwn(S.cat,ckey(t))?S.cat[ckey(t)]:null;return o==='none'?'':CATS[o]?o:catGuess(t,p)}
 // The colours on screen, for the key above the days
 let CSEEN=new Set();
 const kcls=c=>{if(c)CSEEN.add(c);return c?' k-'+c:''};
 const catKey=(seen=CSEEN)=>{const L=Object.keys(CATS).filter(k=>seen.has(k));return L.length?h('p',{class:'key','aria-label':'What the colours mean'},L.map(k=>h('span',{class:'k-'+k},h('span',{'aria-hidden':'true',style:'padding:0'},CATS[k][1]+' '),CATS[k][0]))):''};
-function catPop(t,p,id){const c=catOf(t,p),own=Object.hasOwn(S.cat,ckey(t));
+function catPop(t,p,id){const c=catOf(t,p),own=hasOwn(S.cat,ckey(t));
 const close=()=>{ov.remove();document.removeEventListener('keydown',key);const e=$(id);if(e)e.focus({preventScroll:true})},key=e=>{if(e.key==='Escape')close()};
 const set=v=>{if(v===null)delete S.cat[ckey(t)];else S.cat[ckey(t)]=v;save();render();close()};
 const bt=Object.entries(CATS).map(([k,[n,e]])=>h('button',{type:'button',class:'k-'+k,'aria-pressed':k===c?'true':'false',onclick:()=>set(k)},h('span',{'aria-hidden':'true'},e+' '),n));
@@ -931,7 +941,7 @@ h('div',{id:'rps',class:'sm','aria-live':'polite',style:'margin-top:8px'}))}
 function vYear(){const M=['January','February','March','April','May','June','July','August','September','October','November','December'],n0=new Date(),tk=dk(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const cal=h('div',{class:'cal'},M.map((nm,m)=>{const f=(new Date(yr,m,1).getDay()+6)%7,n=new Date(yr,m+1,0).getDate(),c=[];for(let i=0;i<f;i++)c.push(h('i'));for(let d=1;d<=n;d++){const k=dk(yr,m,d);c.push(h('button',{type:'button','data-k':k,class:'cd'+(hasData(k)?' has':'')+(k===tk?' td':'')+(k===selD?' sl':''),'aria-pressed':k===selD?'true':'false','aria-label':d+' '+nm+' '+yr+(hasData(k)?', has entries'+dayCats(k).map(c=>', '+CATS[c][0]).join(''):''),onclick:()=>{selD=k;other();const p=$('dp');if(p)p.focus()}},d,cdDots(k)))}
 return h('div',{class:'mo'},h('h2',{},nm),h('div',{class:'mg'},['M','T','W','T','F','S','S'].map(x=>h('span',{},x)),c))}));
-return h('div',{},h('div',{class:'row'},h('button',{type:'button',onclick:()=>{yr--;other()}},'Previous year'),h('b',{},yr),h('button',{type:'button',onclick:()=>{yr++;other()}},'Next year')),h('p',{class:'sub'},'Tap any day to see its plan, add events and notes, and attach workouts, meal plans or lists.'),h('div',{style:'margin-bottom:14px'},catKey(new Set(Object.keys(S.days).filter(k=>+k.slice(0,4)===yr).flatMap(dayCats)))),h('div',{class:selD?'yw':''},selD?dayPanel(selD):null,cal))}
+return h('div',{},h('div',{class:'row'},h('button',{type:'button',onclick:()=>{yr--;other()}},'Previous year'),h('b',{style:'align-self:center'},yr),h('button',{type:'button',onclick:()=>{yr++;other()}},'Next year')),h('p',{class:'sub'},'Tap any day to see its plan, add events and notes, and attach workouts, meal plans or lists.'),h('div',{style:'margin-bottom:14px'},catKey(new Set(Object.keys(S.days).filter(k=>+k.slice(0,4)===yr).flatMap(dayCats)))),h('div',{class:selD?'yw':''},selD?dayPanel(selD):null,cal))}
 const KD={
 workout:{get:()=>({x:S.wo,t:S.woT}),set:d=>{S.wo=d.x;S.woT=d.t},blank:()=>({x:'',t:''}),title:()=>'Workout: '+(S.woT||'Untitled'),empty:()=>!S.wo},
 meals:{get:()=>S.meal,set:d=>{S.meal=d},blank:()=>null,title:()=>'Meal plan, '+(S.meal?S.meal.days.length:0)+' days',empty:()=>!S.meal},
