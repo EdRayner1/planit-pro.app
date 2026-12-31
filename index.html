@@ -275,6 +275,9 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .auth .ft a{color:var(--ac);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.fl.on{animation:fw 1.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes fw{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}}
 /* Phones, iPhones especially */
+/* Safari can stretch buttons inside a grid far down the page, so these have set heights */
+.nudge.ci,.nudge.sg{flex-wrap:nowrap}.nudge.ci>*,.nudge.sg>*{flex:none!important}
+.ci .cim{align-items:start}.ci .cim button{height:68px;justify-content:center;box-sizing:border-box}.kp{align-items:start}.kp button{height:56px;padding:0 10px;line-height:1.25}.mg{align-items:start}.cd{height:30px}.dtabs{align-items:flex-start}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,select,input,label,summary{touch-action:manipulation}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;min-height:40px;border:1px solid var(--ln);border-radius:8px;padding:0 10px;background-color:var(--sf);text-align:left}
 input::-webkit-date-and-time-value{text-align:left}
