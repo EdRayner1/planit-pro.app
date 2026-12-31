@@ -74,7 +74,7 @@ textarea,input[type=number]{border:1px solid var(--ln);border-radius:8px;padding
 .note{color:var(--mu);font-size:14px;margin-top:16px}
 .nv{display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:20px;gap:12px}
 .brand{font:600 20px 'Space Grotesk',sans-serif}
-.nr{display:flex;gap:12px;align-items:center;min-width:0}#tg{flex:none;width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}#tg svg{width:20px;height:20px}
+.nr{display:flex;gap:12px;align-items:center;min-width:0}#tg{align-self:flex-start;width:44px;min-height:44px;padding:0;border:0;background:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}#tg:hover{background:var(--tt);color:var(--ti)}#tg svg{width:22px;height:22px}
 /* On phones, Sign in and Account are in the menu, so the top bar fits */
 @media(max-width:480px){.nr{gap:8px}#si{display:none}}
 @media(max-width:420px){.bl{display:none}#bk,#mb{padding:0 12px}.brand{font-size:18px}}
@@ -286,7 +286,7 @@ input::-webkit-date-and-time-value{text-align:left}
 </head>
 <body>
 <main>
-<nav class="nv"><div class="brand">Planit Pro</div><div class="nr"><a href="#week" id="bk" class="pri" hidden>←&nbsp;<span class="bl">My&nbsp;</span>week</a><a href="#signin" id="si" class="nb">Sign in</a><button type="button" id="tg"></button><button type="button" id="mb" aria-expanded="false" aria-controls="mn">Menu</button></div><div id="mn" hidden></div></nav>
+<nav class="nv"><div class="brand">Planit Pro</div><div class="nr"><a href="#week" id="bk" class="pri" hidden>←&nbsp;<span class="bl">My&nbsp;</span>week</a><a href="#signin" id="si" class="nb">Sign in</a><button type="button" id="mb" aria-expanded="false" aria-controls="mn">Menu</button></div><div id="mn" hidden></div></nav>
 <div id="v-week">
 <div class="bar">
 <div><h1>My week</h1><p>Fixed points stay put. Open slots draw from your own lists, so no two weeks have to look the same.</p></div>
@@ -766,9 +766,11 @@ e.replaceChildren(...[].concat(h('div',{class:'stkr'},h('div',{class:'stk'+(n?''
 // Follows the device until the person presses the button, then that choice is remembered on this device.
 // The button shows what you'll switch to: a moon in light mode, a sun in dark mode.
 const DARKQ=matchMedia('(prefers-color-scheme:dark)'),isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':DARKQ.matches};
-function themeBtn(){const d=isDark(),b=$('tg'),l=d?'Switch to light mode':'Switch to dark mode';b.title=l;b.setAttribute('aria-label',l);
+// It sits at the bottom of the menu, which stays open so you can see the change.
+const TG=h('button',{type:'button',id:'tg'});
+function themeBtn(){const d=isDark(),b=TG,l=d?'Switch to light mode':'Switch to dark mode';b.title=l;b.setAttribute('aria-label',l);
 b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>')+'</svg>'}
-$('tg').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;lsSet('planitpro-theme',t);themeBtn()};
+TG.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;lsSet('planitpro-theme',t);themeBtn()};
 DARKQ.addEventListener('change',themeBtn);themeBtn();
 const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 const MCAT={workout:'fit',meals:'food',shopping:'food'};
@@ -778,7 +780,7 @@ $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribu
 // Pressing anywhere else, or Escape, closes the menu
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mb'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mn').hidden){shut();$('mb').focus()}});
-function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),TG);navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
 // ---------- sign in ----------
