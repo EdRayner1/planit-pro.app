@@ -435,7 +435,7 @@ const ml=(MEALSLOT.test(s.n)||MEALSLOT.test(st.v||''))&&mealFor(i);
 const top=h('div',{class:'top'},cb,h('label',{for:id,class:'t'},s.t),h('label',{for:id,class:'n'},s.n,ml?h('a',{href:'#meals',class:'meal',title:'Open meal plan'},' · '+ml.dinner):null),sb);
 let ctl=null;
 if(fl){const o=[...(S.pools[s.p]||[])];if(st.v&&!o.includes(st.v))o.unshift(st.v);
-const sel=h('select',{'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();if(NEAR(st.v))venue(st.v);else if(AWAY(st.v))awayPop();else if(st.v==='Short home workout')homeWo()}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
+const sel=h('select',{id:'p'+i+'_'+j,'aria-label':D[i]+' '+s.t+' '+s.n,onchange:e=>{st.v=e.target.value;save();render();const n=$('p'+i+'_'+j);if(n)n.focus({preventScroll:true})}},o.map(x=>h('option',{value:x,selected:x===st.v},x)));
 ctl=h('div',{class:'ctl'},sel,h('button',{type:'button',onclick:()=>{pick(i,j);save();render()}},'Shuffle'),NEAR(st.v)?h('button',{type:'button',onclick:()=>venue(st.v)},RTE(st.v)?'Plan a route':'Find nearby'):null,AWAY(st.v)?h('button',{type:'button',onclick:awayPop},'Plan it'):null,st.v==='Short home workout'?h('button',{type:'button',onclick:homeWo},'Find a workout'):null,s.p==='evening'&&st.v!=='Short home workout'?h('button',{type:'button',onclick:()=>{st.v='Short home workout';save();render();homeWo()}},'Running late'):null)}
 return h('div',{class:'slot '+(fl?(PPL.includes(st.v)?'ppl':'flex'):'fix')+(st.x?' done':'')},top,ctl)}
 function render(){
@@ -723,6 +723,9 @@ const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const shut=()=>{$('mn').hidden=true;$('mb').setAttribute('aria-expanded','false')};
 $('mb').onclick=()=>{const o=$('mn').hidden;$('mn').hidden=!o;$('mb').setAttribute('aria-expanded',o?'true':'false')};
+// Pressing anywhere else, or Escape, closes the menu
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mb'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mn').hidden){shut();$('mb').focus()}});
 function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'));navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
@@ -1126,7 +1129,7 @@ pm('Your history is always yours.','Your streaks, past weeks and check-ins never
 pm('Free stays useful.','Everything in Free today stays free.'),
 pm('Your data, any time.','Download or restore it from your account, whichever plan you’re on.'))))}
 $('nw').onclick=()=>{const o=$('wm').hidden;$('wm').hidden=!o;$('nw').setAttribute('aria-expanded',o?'true':'false')};
-document.addEventListener('click',e=>{if(!e.target.closest('.wsw'))wclose()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.wsw'))wclose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wm').hidden){wclose();$('nw').focus()}});
 // ---------- your data: backup, restore, spreadsheet ----------
 const dlFile=(txt,type,name)=>{const u=URL.createObjectURL(new Blob([txt],{type})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
