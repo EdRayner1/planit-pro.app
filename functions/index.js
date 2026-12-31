@@ -1,4 +1,4 @@
-// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning weeks and meals with AI.
+// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning weeks, meals and workouts with AI.
 // The Stripe and Claude keys live in Firebase's secret store. Never put them in this file.
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
@@ -10,6 +10,7 @@ const { Anthropic } = require('@anthropic-ai/sdk');
 const billing = require('./billing');
 const planner = require('./planner');
 const meals = require('./meals');
+const workouts = require('./workouts');
 
 initializeApp();
 const STRIPE_KEY = defineSecret('STRIPE_KEY');
@@ -53,6 +54,7 @@ const withAI = (fn, wait) => onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], t
 });
 exports.planWeek = withAI(planner.planWeek, 25000);
 exports.planMeals = withAI(meals.planMeals, 45000);
+exports.planWorkout = withAI(workouts.planWorkout, 30000);
 
 exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }

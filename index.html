@@ -53,6 +53,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .md.si{max-width:520px}.md.si ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:var(--mu)}.md.si ol b{color:var(--ink)}.md.si .pri{width:100%}
 .ask{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:20px;max-width:860px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}.ask h2{font-size:20px}.ask p{margin:0}.ask .sm{font-size:13px;color:var(--mu)}.ask textarea{width:100%;box-sizing:border-box;resize:vertical;font-size:16px}.ask ul{margin:0;padding:0;list-style:none}.ask li{padding:8px 0;border-bottom:1px solid var(--ln)}.ask .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask .err{color:var(--ci);font-weight:500}
 .ask fieldset{border:0;margin:0;padding:0;min-width:0}.ask legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}.mds{display:flex;flex-wrap:wrap;gap:6px 14px}.mds label{display:flex;gap:6px;align-items:center;min-height:32px}.mds input{width:18px;height:18px;accent-color:var(--ac)}.ask .form{margin:0}.ask .f input[type=text]{width:100%;box-sizing:border-box}.mli{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.mli>div{min-width:0;overflow-wrap:anywhere}.mli button{flex:none;min-height:34px;font-size:14px;padding:0 10px}
+.wot{width:100%;box-sizing:border-box;resize:vertical;font-size:16px;line-height:1.5}.wob{max-width:860px;margin-top:20px}.wob input{min-height:44px;border:1px solid var(--ln);border-radius:8px;padding:0 10px;background:var(--bg);width:100%;box-sizing:border-box}
 .lnk.sil{padding:0;min-height:0;font-size:13px;margin-top:2px;align-self:flex-start}.md p{margin:0;color:var(--mu)}
 .md input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;width:100%;box-sizing:border-box}
 .md .ck{display:flex;gap:8px;align-items:center}
@@ -307,10 +308,10 @@ const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{mp:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{mp:{},wp:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
@@ -798,7 +799,6 @@ h('div',{id:'rms',class:'sub','aria-live':'polite'},RMSG),
 listsEl(other),
 h('div',{class:'row'},h('button',{type:'button',onclick:()=>{location.hash='week'}},'Done, show my week'),h('button',{type:'button',class:'lnk',onclick:reset},'Start again from the starter routine')))}
 function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
-const sl=(id,l,o)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id},o.map(x=>h('option',{value:x},x))));
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
 const dstr=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
@@ -891,11 +891,13 @@ const isS=()=>L.some(x=>JSON.stringify(x.d)===JSON.stringify(k.get()));
 const keep=()=>{if(!k.empty()&&!isS())L.unshift({id:Date.now(),t:k.title(),d:cp(k.get())})};
 const list=sv?h('div',{class:'out'},L.length?L.map(x=>h('div',{class:'li'},h('label',{},x.t),h('button',{type:'button',onclick:()=>chg(()=>{keep();k.set(cp(x.d));sv=false})},'Open'),h('button',{type:'button','aria-label':'Delete '+x.t,onclick:()=>chg(()=>{L.splice(L.indexOf(x),1)})},'Delete'))):'Nothing saved yet.'):null;
 return h('div',{},h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:()=>chg(()=>{keep();k.set(k.blank());sv=false})},'+ New'),h('button',{type:'button',disabled:k.empty()||isS(),onclick:()=>chg(keep)},!k.empty()&&isS()?'Saved':'Save'),h('button',{type:'button',onclick:()=>{sv=!sv;other()}},'Saved ('+L.length+')'),h('div',{class:'f'},h('label',{for:'cd'},'Date'),h('input',{id:'cd',type:'date',value:dv})),h('button',{type:'button',disabled:k.empty(),onclick:()=>{const d=$('cd').value;if(!d)return;keep();const e=L.find(x=>JSON.stringify(x.d)===JSON.stringify(k.get()));if(!e)return;const z=wr(d);if(!z.items.some(x=>x.k===cur&&x.id===e.id))z.items.push({k:cur,id:e.id,t:e.t});PD='';save();other();$('st').textContent='Added to '+d+'. Tap that day on the year calendar to see it.'}},'Add to calendar')),list)}
-// AI generation. Not connected yet on the public site: it needs a small server that holds the AI key.
-const AI_OFF='The AI builder isn’t connected on this site yet. It’s coming soon.';
-async function ask(b,prompt,json,done,out){const st=$('st'),CL=window.claude;if(!CL||!CL.use){st.textContent=AI_OFF;return}b.disabled=true;st.textContent='Working on it…';try{const s=await CL.use('sample');if(!s){st.textContent=AI_OFF;return}const r=json?await s.json(prompt):await s(prompt,{onText:({text})=>{if(out)out.textContent=text}});st.textContent='';done(r)}catch(e){st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t generate that. Try again.'}finally{b.disabled=false}}
-function vWork(){const out=h('div',{class:'out'},S.wo||'Your workout will appear here.');const b=h('button',{type:'button',class:'pri',onclick:()=>{const g=i=>$(i).value,t=g('wf')+', '+g('wt');ask(b,`Write one gym workout. Goal: ${g('wg')}. Time: ${g('wt')}. Equipment: ${g('wk')}. Level: ${g('wl')}. Focus: ${g('wf')}. Plain text only with no markdown symbols. Start with a one-line warm-up, then a numbered list with each exercise, sets and reps, and rest time. End with a one-line cool-down and a short safety note: stop if anything hurts, and check with a doctor if unsure. Under 200 words.`,false,r=>{S.wo=r.text;S.woT=t;save();other()},out)}},'Build my workout');
-return h('div',{},h('p',{class:'sub'},'Pick what you have and how long you’ve got, then use it for a gym slot in your week.'),tb(),h('div',{class:'form'},sl('wg','Goal',['Get stronger','Build muscle','General fitness','Build endurance']),sl('wt','Time',['30 minutes','45 minutes','60 minutes']),sl('wk','Equipment',['Full gym','Dumbbells only','Bodyweight only']),sl('wl','Level',['Beginner','Intermediate','Advanced']),sl('wf','Focus',['Full body','Upper body','Lower body','Push','Pull','Legs and core'])),h('div',{class:'row'},b),h('div',{id:'st'}),out)}
+// Everyone can write, edit and save a workout here. Plus adds the AI builder above it.
+// Saves as you type and refreshes only the Save buttons, so a click straight after typing isn't lost
+function vWork(){let tm;const set=(k,v)=>{S[k]=v;clearTimeout(tm);tm=setTimeout(save,500);const b=$('wtb');if(b)b.replaceChildren(tb())};
+return h('div',{},h('p',{class:'sub'},'Write a workout, save it, and add it to a day in your calendar. It then shows up in My week.'),h('div',{id:'wtb'},tb()),h('div',{id:'st',class:'sm','aria-live':'polite'}),h('div',{id:'wab'},wbEl()),
+h('div',{class:'wob'},h('div',{class:'f'},h('label',{for:'wot'},'Name'),h('input',{id:'wot',type:'text',maxlength:60,value:S.woT||'',placeholder:'For example: Tuesday legs',oninput:e=>set('woT',e.target.value.trim())})),
+h('div',{class:'f',style:'margin-top:12px'},h('label',{for:'wox'},'Workout'),h('textarea',{id:'wox',class:'wot',rows:Math.min(30,Math.max(8,(S.wo||'').split('\n').length+3)),maxlength:4000,placeholder:'For example:\n1. Squats: 3 sets of 10\n2. Press-ups: 3 sets of 8\n3. Plank: 3 sets of 30 seconds',oninput:e=>set('wo',e.target.value.trim())},S.wo||'')),
+h('p',{class:'sm'},'Short on time or space? ',h('button',{type:'button',class:'lnk',onclick:homeWo},'Find a home workout video'))))}
 // Sends the week's ingredients to the shopping list and opens it
 function sendShop(){const n=toShop(),e=$('mst');if(e)e.textContent=n?'Added '+n+' item'+(n>1?'s':'')+' to your shopping list.':'Everything is already on your list. Add ingredients first if it’s empty.';if(n)setTimeout(()=>{location.hash='shopping'},700)}
 function vMeals(){const md=mealDays(),stM=h('p',{class:'sm',role:'status',id:'mst'});
@@ -938,7 +940,7 @@ const PAY=()=>PAY_LIVE||PT,isPlus=()=>!!(PLAN&&PLAN.plus&&(PLAN.mode==='live'||P
 // Reads ?plustest= and Stripe's ?plus= from the address, then tidies the address
 function plusQuery(){const q=new URLSearchParams(location.search),t=q.get('plustest'),b=q.get('plus');if(t===null&&b===null)return;if(t!==null){PT=t==='1';flag(PTEST,PT)}if(b==='done'||b==='cancelled'||b==='ended')PBACK=b;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
 // Watches plans/{uid}, which only the server can write, so Plus switches on by itself after checkout
-async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;askReset();maReset();if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other();else if(cur==='week')renderAsk();else if(cur==='meals')renderMA()},()=>{})}catch(e){}}
+async function watchPlan(u){if(PUN){PUN();PUN=null}PLAN=null;askReset();maReset();wbReset();if(!u||!PAY())return;try{const{fs,db}=await FB();if(USER!==u)return;PUN=fs.onSnapshot(fs.doc(db,'plans',u.uid),s=>{if(USER!==u)return;PLAN=s.exists()?s.data():null;if(cur==='signin'||cur==='pricing')other();else if(cur==='week')renderAsk();else if(cur==='meals')renderMA();else if(cur==='workout')renderWB()},()=>{})}catch(e){}}
 // Asks the server for a Stripe page (checkout or manage) and goes there. Card details are only ever typed on Stripe.
 async function toStripe(name,data,btn){const was=btn.textContent;btn.disabled=true;btn.textContent='Opening…';PERR='';try{const{app}=await FB(),f=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-functions.js'),r=await f.httpsCallable(f.getFunctions(app,'europe-west2'),name)(data);location.href=r.data.url}
 catch(e){btn.disabled=false;btn.textContent=was;PERR=/already-exists|not-found|failed-precondition|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t open the payment page. Please try again in a minute.';document.querySelectorAll('.perr').forEach(x=>{x.textContent=PERR})}}
@@ -1041,6 +1043,56 @@ h('fieldset',{},h('legend',{},'Days to plan'),h('div',{class:'mds'},D.map((n,i)=
 h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:maGo},busy?'Planning…':'Plan my dinners'),busy?h('span',{class:'sm',role:'status'},'A full week usually takes 15 to 20 seconds.'):left()),label(),
 sm('Your choices above, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
 return[h('section',{class:'ask','aria-labelledby':'mah'},k)]}
+// ---------- Plus: AI workouts ----------
+// The server writes and checks the workout (functions/workouts.js). WB.st: '' choosing, 'busy' waiting, 'see' preview, 'done' applied.
+// S.wp remembers goal, time, kit, level and anything to avoid
+const wbNew=()=>({st:'',day:0,focus:'Full body',extra:'',err:'',msg:'',r:null,undo:null,sw:-1,no:[],n:0});
+let WB=wbNew();
+function wbReset(){const n=WB.n+1;WB=wbNew();WB.n=n;renderWB(true)}
+const WBO={goal:['General fitness','Get stronger','Build muscle','Build endurance','Stretch and recover'],kit:['Bodyweight only','Dumbbells only','Full gym'],level:['Beginner','Intermediate','Advanced'],focus:['Full body','Upper body','Lower body','Push','Pull','Core','Cardio'],mins:[10,20,30,45,60]};
+const wbDate=o=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+o,12)};
+const wbDay=o=>o===0?'Today':o===1?'Tomorrow':wbDate(o).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+const wbErr=e=>/failed-precondition|resource-exhausted|permission-denied|invalid-argument|unauthenticated/.test(e&&e.code||'')?e.message:'Couldn’t build that just now. Please try again in a minute.';
+// Recent workouts, so the next one is different
+const wbRecent=()=>[S.woT,...S.saved.workout.map(x=>x.t.replace(/^Workout: /,''))].filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,5);
+const wbReq=(day,x)=>{const d=wbDate(day),wo=day>6-ti()?1:0;return{week:askWeek(wo),day:dIdx(d),minutes:S.wp.mins||30,goal:S.wp.goal||WBO.goal[0],kit:S.wp.kit||WBO.kit[0],level:S.wp.level||WBO.level[0],focus:WB.focus,avoid:S.wp.avoid||'',extra:WB.extra,recent:wbRecent(),...x}};
+const wbSets=e=>(e.sets===1?'1 set of ':e.sets+' sets of ')+e.reps+(e.rest&&e.sets>1?', rest '+e.rest+' seconds':'');
+const wbText=r=>['Warm-up: '+r.warmup,'',...r.exercises.map((e,i)=>(i+1)+'. '+e.name+': '+wbSets(e)+'.'+(e.tip?' '+e.tip+'.':'')),'','Cool-down: '+r.cooldown,'','Stop if anything hurts.'].join('\n');
+async function wbGo(){const n=++WB.n,day=WB.day;WB.st='busy';WB.err=WB.msg='';WB.no=[];renderWB(true);
+try{const r=await askServer(wbReq(day),'planWorkout');if(n!==WB.n)return;ASK.left=r.left;ASK.limit=r.limit;r.key=tkey(wbDate(day));r.dn=wbDay(day);r.day=day;WB.r=r;WB.st='see'}
+catch(e){if(n!==WB.n)return;WB.st='';WB.err=wbErr(e)}
+renderWB(true);const f=$('wah');if(f)f.focus()}
+async function wbSwap(i){const n=++WB.n,r=WB.r,e=r.exercises[i];WB.sw=i;WB.err='';renderWB(true);
+try{const x=await askServer(wbReq(r.day,{swap:e.name,current:r.exercises.map(y=>y.name),no:WB.no}),'planWorkout');if(n!==WB.n)return;ASK.left=x.left;ASK.limit=x.limit;WB.no.push(e.name);r.exercises[i]={...x.exercise,sets:Math.min(e.sets,x.exercise.sets)}}
+catch(err){if(n!==WB.n)return;WB.err=wbErr(err)}
+WB.sw=-1;renderWB(true);const f=$('was'+i);if(f)f.focus()}
+// Puts it on the page, saves it, and adds it to the chosen day
+function wbUse(){const r=WB.r,x=wbText(r),u={wo:S.wo,woT:S.woT,x,key:r.key};keepK('workout');S.wo=x;S.woT=r.title;const L=S.saved.workout,had=L.length;keepK('workout');
+const e=L.find(y=>JSON.stringify(y.d)===JSON.stringify(KD.workout.get()));if(e){u.id=e.id;u.made=L.length>had;const z=wr(r.key);if(!z.items.some(y=>y.k==='workout'&&y.id===e.id)){z.items.push({k:'workout',id:e.id,t:e.t});u.put=true}}
+WB.undo=u;WB.st='done';WB.msg='Saved, and added to '+(r.day<2?r.dn.toLowerCase():r.dn)+' in your calendar and My week.';save();other();$('wah').focus()}
+function wbUndo(){const u=WB.undo,same=S.wo===u.x;if(u.put){const y=wr(u.key);y.items=y.items.filter(z=>!(z.k==='workout'&&z.id===u.id));tidy(u.key)}
+if(u.made)S.saved.workout=S.saved.workout.filter(z=>z.id!==u.id);if(same){S.wo=u.wo;S.woT=u.woT}
+WB.undo=null;WB.st='';WB.msg=same?'Undone. It’s off your calendar, and the page is back as it was.':'It’s off your calendar. You’d edited the workout below, so that’s been left alone.';save();other();$('wah').focus()}
+function renderWB(force){const b=$('wab');if(!b)return;if(!force&&b.firstChild)return;b.replaceChildren(...wbEl())}
+function wbEl(){if(!USER||!PAY()||!isPlus())return[];
+const hd=t=>h('h2',{id:'wah',tabindex:'-1'},t),sm=(...t)=>h('p',{class:'sm'},...t),left=()=>h('span',{class:'sm askl'},askLeft()),err=()=>WB.err?h('p',{class:'err',role:'alert'},WB.err):WB.msg&&WB.st===''?h('p',{role:'status'},WB.msg):null;
+const safe=()=>h('p',{class:'sm'},S.wp.avoid?h('b',{},'Avoiding: '+S.wp.avoid+'. '):null,'This is general fitness guidance, not medical advice. Stop if anything hurts, and check with your doctor first if you have an injury or health condition.');let k;
+if(WB.st==='see'){const r=WB.r,sw=WB.sw>=0;k=[hd(r.title),sm(r.dn+' · about '+r.minutes+' minutes'+(r.why?' · '+r.why:'')),h('p',{},h('b',{},'Warm-up: '),r.warmup),
+h('ul',{},r.exercises.map((e,i)=>h('li',{class:'mli'},h('div',{},WB.sw===i?'Finding something else…':[h('b',{},(i+1)+'. '+e.name),sm(wbSets(e)),e.tip?sm(e.tip):null]),h('button',{type:'button',id:'was'+i,disabled:sw,'aria-label':'Swap '+e.name,onclick:()=>wbSwap(i)},'Swap')))),
+h('p',{},h('b',{},'Cool-down: '),r.cooldown),r.note?h('p',{},r.note):null,err(),safe(),sm('Nothing has been saved yet. Each swap uses one AI request.'),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:sw,onclick:wbUse},'Use this workout'),h('button',{type:'button',onclick:()=>{WB.n++;WB.sw=-1;WB.st='';WB.err='';renderWB(true);$('wah').focus()}},'Cancel'),left())]}
+else if(WB.st==='done')k=[hd('Your workout is ready'),h('p',{role:'status'},WB.msg+' You can edit it below.'),safe(),h('div',{class:'acts'},h('button',{type:'button',onclick:wbUndo},'Undo'),h('button',{type:'button',onclick:()=>{WB.st='';WB.undo=null;WB.msg='';renderWB(true);$('wah').focus()}},'Build another'),left())];
+else{const busy=WB.st==='busy';
+const pick=(l,id,o,v,f)=>h('div',{class:'f'},h('label',{for:id},l),h('select',{id,disabled:busy,onfocus:askPeek,onchange:e=>f(e.target.value)},o.map(([x,t])=>h('option',{value:x,selected:String(x)===String(v)},t))));
+const same=l=>l.map(x=>[x,x]),keep=(k2,num)=>v=>{S.wp[k2]=num?+v:v;save()};
+const txt=(l,id,v,ph,f)=>h('div',{class:'f'},h('label',{for:id},l),h('input',{id,type:'text',maxlength:200,value:v,placeholder:ph,disabled:busy,onfocus:askPeek,oninput:e=>f(e.target.value)}));
+k=[hd('Build me a workout'),sm('Made for your time, kit and week. If you ran yesterday, it goes easier on your legs.'),
+h('div',{class:'form'},pick('Day','wad',[0,1,2,3,4,5,6].map(o=>[o,wbDay(o)]),WB.day,v=>{WB.day=+v}),pick('Time','wam',WBO.mins.map(x=>[x,x+' minutes']),S.wp.mins||30,keep('mins',1)),pick('Kit','wak',same(WBO.kit),S.wp.kit||WBO.kit[0],keep('kit')),
+pick('Focus','waf',same(WBO.focus),WB.focus,v=>{WB.focus=v}),pick('Goal','wag',same(WBO.goal),S.wp.goal||WBO.goal[0],keep('goal')),pick('Level','wal',same(WBO.level),S.wp.level||WBO.level[0],keep('level')),
+txt('Injuries or moves to avoid (we’ll remember these)','waa',S.wp.avoid||'','For example: bad knee, no burpees',v=>{S.wp.avoid=v.trim();clearTimeout(WB.tm);WB.tm=setTimeout(save,600)}),txt('Anything else? (optional)','wae',WB.extra,'For example: something fun, small space',v=>{WB.extra=v})),err(),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:wbGo},busy?'Building…':'Build my workout'),busy?h('span',{class:'sm',role:'status'},'This usually takes 5 to 10 seconds.'):left()),safe(),
+sm('Your choices above, including any injuries, are sent to Claude, an AI made by Anthropic, with your routine and that week’s events.')]}
+return[h('section',{class:'ask','aria-labelledby':'wah'},k)]}
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
 const cancelBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{cancel:true},e.currentTarget)},'Cancel Plus');
 const perr=()=>h('p',{class:'fine err perr',role:'alert'});

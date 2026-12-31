@@ -176,4 +176,4 @@ async function planMeals(ctx, { uid, data }) {
   }
 }
 
-module.exports = { planMeals, checkMeals, avoidWords, hasAvoided };
+module.exports = { SIZES, words, one, planMeals, checkMeals, avoidWords, hasAvoided };
