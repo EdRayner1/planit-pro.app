@@ -344,7 +344,7 @@ async function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return;const uid=US
 // On sign-in: if the account already has a plan, load it. If not, upload this device's plan to the account.
 async function cloudLoad(user){LOADING=true;setSync('Syncing…');try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;if(d&&d.plan){S=merge(JSON.parse(d.plan));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}roll();refresh();setSync('All changes synced')}else{LOADING=false;await cloudPush()}}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}}
 function refresh(){if(cur==='week')render();else other()}
-function acct(){const a=$('si');if(a)a.textContent=USER?'Account':'Sign in';navUpd()}
+function acct(){[$('si'),document.querySelector('#mn a[href="#signin"]')].forEach(a=>{if(a)a.textContent=USER?'Account':'Sign in'});navUpd()}
 // Top bar: the signed-out sign-in page shows only the brand; everywhere else shows the usual buttons
 function navUpd(){const bare=cur==='signin'&&!USER;$('bk').hidden=cur==='week'||bare;$('si').hidden=cur==='signin';$('mb').hidden=bare;if(bare)shut()}
 // Landing: anyone not signed in arrives on sign-in, whatever address they typed. NEXT is where they meant to go,
