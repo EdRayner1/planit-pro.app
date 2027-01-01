@@ -1004,7 +1004,7 @@ addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
 // ---------- sign in ----------
 let AM='in';
-const BADPW='That email and password don’t match. Check them and try again.',GCLOSED='Google sign-in was closed before it finished.';
+const BADPW='That email and password don’t match. If you signed up with Google, press Continue with Google instead.',GCLOSED='Google sign-in was closed before it finished.';
 const AERR={'auth/invalid-credential':BADPW,'auth/wrong-password':BADPW,'auth/user-not-found':BADPW,'auth/email-already-in-use':'There’s already an account with that email. Try signing in instead.','auth/weak-password':'Choose a stronger password, at least 8 characters.','auth/invalid-email':'Enter a valid email address.','auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.','auth/network-request-failed':'Couldn’t reach the server. Check your connection and try again.','auth/popup-closed-by-user':GCLOSED,'auth/cancelled-popup-request':GCLOSED,'auth/popup-blocked':'Your browser blocked the Google pop-up. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Sign-in isn’t allowed on this web address yet.','auth/operation-not-allowed':'This sign-in method isn’t switched on yet.'};
 const aerr=e=>AERR[e&&e.code]||'Something went wrong. Try again.';
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1039,7 +1039,7 @@ if(!p){err.textContent='Enter your password.';return}
 if(up&&p.length<8){err.textContent='Use at least 8 characters for your password.';return}
 busy(true);try{const{au,auth}=await FB();if(up){const c=await au.createUserWithEmailAndPassword(auth,em,p);await au.updateProfile(c.user,{displayName:n})}else await au.signInWithEmailAndPassword(auth,em,p);done(up)}catch(x){err.textContent=aerr(x);busy(false)}};
 const forgot=async()=>{const em=$('ae').value.trim();st.replaceChildren();if(!EMAIL.test(em)){err.textContent='Enter your email above, then press Forgot password again.';$('ae').focus();return}err.textContent='';
-try{const{au,auth}=await FB();await au.sendPasswordResetEmail(auth,em);st.replaceChildren(h('div',{class:'msg'},'If there’s an account for '+em+', we’ve sent it a link to reset the password. Check your inbox and spam folder.'))}catch(x){err.textContent=aerr(x)}};
+try{const{au,auth}=await FB();await au.sendPasswordResetEmail(auth,em);st.replaceChildren(h('div',{class:'msg'},'If there’s an account for '+em+', we’ve sent it a link to reset the password. Use the newest email, and check your spam folder too. If you signed up with Google, you don’t need a password. Press Continue with Google instead.'))}catch(x){err.textContent=aerr(x)}};
 const g=h('button',{type:'button',class:'gbtn',onclick:async()=>{err.textContent='';st.replaceChildren();busy(true);try{const{au,auth}=await FB();const c=await au.signInWithPopup(auth,new au.GoogleAuthProvider()),inf=au.getAdditionalUserInfo(c);done(!!(inf&&inf.isNewUser))}catch(x){err.textContent=aerr(x);busy(false)}}},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
 const seg=h('div',{class:'seg',role:'group','aria-label':'Sign in or create an account'},h('button',{type:'button','aria-pressed':up?'false':'true',onclick:()=>mode('in')},'Sign in'),h('button',{type:'button','aria-pressed':up?'true':'false',onclick:()=>mode('up')},'Create account'));
 const form=h('form',{novalidate:true,onsubmit:submit},
