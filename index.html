@@ -10,6 +10,14 @@
 <meta property="og:url" content="https://planit-pro.app/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://planit-pro.app/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Planit Pro">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" id="tc" content="#E9EDEE">
 <script>/* Light or dark, chosen with the sun and moon button. Set before the page draws so it never flashes. */try{const t=localStorage.getItem('planitpro-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
 <style>
@@ -317,7 +325,7 @@ button.tb,button.tb:active{background:none;color:inherit;box-shadow:none}.tb:foc
 #bk,#mb,#si{display:none!important}main{padding-bottom:96px!important}
 #bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--sf);box-shadow:0 -3px 14px rgba(0,0,0,.18);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
 #bn a,#bn button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;box-shadow:none;border-radius:12px;color:var(--mu);text-decoration:none;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#bn .sv{width:24px;height:24px}#bn [aria-current],#bn [aria-expanded=true]{color:var(--ac);font-weight:600}
-#mn{position:fixed;top:auto;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:12;max-height:70vh;overflow:auto;border-radius:18px;border-color:transparent}}
+#mn{position:fixed;top:auto;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:12;max-height:80vh;overflow:auto;border-radius:18px;border-color:transparent}}
 p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
 .swl{display:flex;flex-direction:column;gap:12px;max-width:680px}.sw{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.sw h3{margin:0;font-size:17px}.sw p{margin:0}.sw .sm{font-size:14px;color:var(--mu)}
 .sw .acts{display:flex;flex-wrap:wrap;gap:8px}.sw details{box-shadow:none;border:0;padding:0;background:none}.sw summary{cursor:pointer;font-weight:600;min-height:32px;color:var(--ac)}.sw dl{margin:6px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;font-size:14px}.sw dt{font-weight:600}.sw dd{margin:0;overflow-wrap:anywhere}.sw mark{background:var(--ac);color:var(--on);border-radius:6px;padding:0 5px}
@@ -341,6 +349,12 @@ p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
 .obs{margin:0;padding:4px 14px;list-style:none;gap:0}.obs li{display:flex;gap:13px;align-items:center;padding:11px 0}.obs li+li{border-top:1px solid var(--ln)}.obs b{display:block}.obs i{font-style:normal;width:32px;height:32px;flex:none;border-radius:50%;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:600}.obs span{color:var(--mu);font-size:15px}
 .ob .big{min-height:52px;font-size:18px;font-weight:600}.ob .ctr{text-align:center}.ob .tls{grid-template-columns:1fr 1fr}
 @media(max-width:345px){.obg{grid-template-columns:1fr 1fr}.obt input,.obr input[type=time]{width:106px}}
+/* Loading: the six squares, ticking off one by one */
+.lds{display:grid;grid-template-columns:repeat(3,42px);gap:9px}.lds span{height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center}.lds .sv{width:24px;height:24px;stroke-width:3.5}.lds.sm{grid-template-columns:repeat(6,26px);gap:6px}.lds.sm span{height:26px;border-radius:7px}.lds.sm .sv{width:16px;height:16px}
+@media(prefers-reduced-motion:no-preference){.lds span{animation:lt 2.6s infinite;animation-delay:calc(var(--i)*.16s)}.lds .sv{animation:lc 2.6s infinite both;animation-delay:calc(var(--i)*.16s)}@keyframes lt{0%,8%{transform:scale(1)}14%{transform:scale(.86)}20%,100%{transform:scale(1)}}@keyframes lc{0%,8%{opacity:0}16%,84%{opacity:1}94%,100%{opacity:0}}}
+#ld{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-weight:600;font-size:17px}.ldr{display:flex;flex-direction:column;gap:8px;flex-basis:100%}
+/* Adding Planit Pro to a home screen */
+.hsh{display:flex;gap:14px;align-items:center}.hsi{width:60px;height:60px;border-radius:14px;box-shadow:var(--s1);flex:none}.md ol.hso{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px}.hso .sv{width:20px;height:20px;vertical-align:-4px}#mn #hsb{text-align:left;background:none;box-shadow:none;padding:10px 12px;border-radius:8px;font-weight:400}#mn #hsb:hover{background:var(--tt)}
 </style>
 </head>
 <body>
@@ -363,6 +377,7 @@ p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
 <div id="v-other" hidden></div>
 </main>
 <nav id="bn" aria-label="Main" hidden></nav>
+<div id="ld" role="status" hidden></div>
 <script>
 const D=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const F=(t,n)=>({t,n}),X=(t,n,p,v)=>({t,n,p,v});
@@ -464,7 +479,7 @@ if(!BASE){const mine=S,acc=merge(JSON.parse(d.plan));S=rolled(acc);if(mine.rset&
 if(S.rset)keepVer(S);BASE=d.plan;BUID=user.uid;VID='';VSIG=weekSig(S);mark(1);persist();refresh();up=canon(S)!==canon(acc)}
 else if(d.plan===BASE){up=canon(S)!==canon(merge(JSON.parse(BASE)))}else absorb(d.plan)}
 else{BASE=null;BUID=user.uid;up=true}
-LIVE=true;watchDoc(user,fs,db);if(cur==='week'&&obDue())go();if(!up&&!sT)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}
+LIVE=true;watchDoc(user,fs,db);if(cur==='week'&&obDue())go();if(!up&&!sT)setSync('All changes synced')}catch(e){setSync(SYNC_ERR);if(!LIVE)LDX=true}finally{LOADING=false;ldUpd()}
 if(USER===user&&up)await cloudPush()}
 // While the page is open, changes made on other devices arrive by themselves
 function watchDoc(user,fs,db){if(SUN)SUN();SUN=fs.onSnapshot(fs.doc(db,'users',user.uid),s=>{if(USER!==user||s.metadata&&s.metadata.hasPendingWrites)return;const p=s.exists()&&s.data().plan;if(p&&BASE)absorb(p)},()=>{SUN=null;LIVE=false})}
@@ -473,6 +488,13 @@ addEventListener('online',syncTick);setInterval(()=>{if(LATE&&USER)absorb(LATE)}
 // Leaving the page: finish whatever is being typed, and save straight away
 function leaving(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();if(sT)cloudPush()}
 addEventListener('pagehide',leaving);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()});
+// ---------- Loading ----------
+const sqs=small=>h('div',{class:'lds'+(small?' sm':''),'aria-hidden':'true'},Object.keys(CATS).map((k,i)=>h('span',{class:'k-'+k,style:'--i:'+i},ic('check'))));
+// On a device that doesn't have the person's week yet, cover the page until their account arrives, so they never see someone else's starter week.
+// It gives up after 12 seconds, or as soon as loading fails
+let LDT=null,LDX=false;
+function ldUpd(){const on=flag(SIGNED)&&!BASE&&!LIVE&&!LDX&&cur!=='signin'&&cur!=='setup'&&cur!=='pricing'&&untouched(),e=$('ld');if(on===!e.hidden)return;e.hidden=!on;clearTimeout(LDT);
+if(on){e.replaceChildren(sqs(),h('div',{},'Getting your week ready…'));LDT=setTimeout(()=>{LDX=true;ldUpd()},12000)}else e.replaceChildren()}
 function refresh(){if(cur==='week')render();else other()}
 function acct(){setSync(SYNC);[$('si'),document.querySelector('#mn a[href="#signin"]')].forEach(a=>{if(a)a.textContent=USER?'Account':'Sign in'});navUpd()}
 // Top bar: the signed-out sign-in page shows only the brand; everywhere else shows the usual buttons
@@ -482,9 +504,9 @@ function navUpd(){const bare=cur==='signin'&&!USER||cur==='setup';$('bk').hidden
 const flag=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)==='1';if(v)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){return false}};
 const SIGNED='planitpro-signedin';
 let LAND=false,NEXT='week';
-async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);acct();if(!u||!was||was.uid!==u.uid)watchPlan(u);if(!u){if(SUN)SUN();SUN=null;LIVE=false;LATE=null;setSync('')}if(u&&(!was||was.uid!==u.uid)){LIVE=false;cloudLoad(u)}
+async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);if(!was||!u||was.uid!==u.uid)LDX=false;acct();ldUpd();if(!u||!was||was.uid!==u.uid)watchPlan(u);if(!u){if(SUN)SUN();SUN=null;LIVE=false;LATE=null;setSync('')}if(u&&(!was||was.uid!==u.uid)){LIVE=false;cloudLoad(u)}
 if(LAND){LAND=false;if(u&&cur==='signin'){location.hash=NEXT;return}}
-if(cur==='signin'||cur==='pricing'&&PAY())other()})}catch(e){}}
+if(cur==='signin'||cur==='pricing'&&PAY())other()})}catch(e){LDX=true;ldUpd()}}
 async function signOut(){if(sT||PUSH||SYNC===SYNC_ERR)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
 try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
 S=fresh();BASE=null;BUID='';LATE=null;VID='';VSIG=weekSig(S);try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}flag(SIGNED,false);obClear();try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
@@ -589,7 +611,7 @@ const CATP={cardio:'fit',cook:'food'},ckey=t=>String(t||'').trim().toLowerCase()
 function catGuess(t,p){const k=ckey(t),m=CATW.find(c=>c[1].test(k));return m?m[0]:CATP[p]||''}
 function catOf(t,p){const o=hasOwn(S.cat,ckey(t))?S.cat[ckey(t)]:null;return o==='none'?'':CATS[o]?o:catGuess(t,p)}
 // Line icons, drawn on a 24 by 24 grid
-const ICO={plus:'M12 5v14M5 12h14',yoga:'M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 8v6M12 10l-5 4M12 10l5 4M5 19c3-3 11-3 14 0',note:'M9 18V5l10-2v13M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0',pad:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.500 1.500h-7A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4zM8 11v3M6.500 12.500h3M16 12.500h.01',tv:'M4 6h16v11H4zM9 21h6',church:'M12 2v6M10 4h4M6 21V12l6-4 6 4v9M10 21v-4h4v4',leaf:'M5 19C5 9 11 5 20 5c0 9-4 14-12 14M5 21c1-5 4-8 9-10',coffee:'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',fork:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1.5-3 4-3 7v3h3',bowl:'M3 11h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8zM9 7c0-2 2-1.500 2-4M14 7c0-2 2-1.500 2-4',cart:'M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01',
+const ICO={share:'M8 10H6v11h12V10h-2M12 15V3M8.500 6.500L12 3l3.500 3.500',addb:'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM12 8v8M8 12h8',plus:'M12 5v14M5 12h14',yoga:'M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 8v6M12 10l-5 4M12 10l5 4M5 19c3-3 11-3 14 0',note:'M9 18V5l10-2v13M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0',pad:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.500 1.500h-7A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4zM8 11v3M6.500 12.500h3M16 12.500h.01',tv:'M4 6h16v11H4zM9 21h6',church:'M12 2v6M10 4h4M6 21V12l6-4 6 4v9M10 21v-4h4v4',leaf:'M5 19C5 9 11 5 20 5c0 9-4 14-12 14M5 21c1-5 4-8 9-10',coffee:'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',fork:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1.5-3 4-3 7v3h3',bowl:'M3 11h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8zM9 7c0-2 2-1.500 2-4M14 7c0-2 2-1.500 2-4',cart:'M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01',
 work:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',gym:'M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12',run:'M14 4.500a1 1 0 1 0 2 0a1 1 0 1 0-2 0M5 17l4-1 2-3M14 21l-1-5-3-3 2-5 4 3h3M7 10l2-2 3 0',bike:'M2 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 16l4-7h5l3 7M8 9h3M15 9l-1-3h3',
 swim:'M3 16c2 0 2 1.500 4.500 1.500S10 16 12 16s2 1.500 4.500 1.500S19 16 21 16M3 20.500c2 0 2 1 4.500 1s2.500-1 4.500-1 2 1 4.500 1 2.500-1 4.500-1M6 13l5-5 5 5M17 6.500h.01',golf:'M8 21V4l9 4-9 4M5 21h6',ppl:'M6 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6M18 14.500a5 5 0 0 1 3 4.500v1',trip:'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4',
 home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',moon:'M20.500 14.200A8.500 8.500 0 0 1 9.800 3.500a8.500 8.500 0 1 0 10.700 10.700z',drop:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',book:'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
@@ -661,7 +683,7 @@ $('sum').replaceChildren(!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',
 const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'+(S.ci[k0]?' '+MOODS[S.ci[k0].m][0]:'')):S.ci[k0]?h('small',{title:'Checked in: '+MOODS[S.ci[k0].m][1]+(S.ci[k0].n?'. '+S.ci[k0].n:'')},MOODS[S.ci[k0].m][0]+' '+MOODS[S.ci[k0].m][1]):null),S.ci[k0]&&S.ci[k0].n?h('p',{class:'sub cinote'},'“'+S.ci[k0].n+'”'):null,rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,dayParts(((hs&&hs.r)||S.r)[i],j=>cw?slot(i,j):slotRO(i,j,hs),cw?j=>S.d[i][j].x:null,WALL),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
 const tabs=h('div',{class:'dtabs wtabs',role:'group','aria-label':'Day to show'},D.map((n,i)=>{const td=cw&&i===ti();return h('button',{type:'button','aria-pressed':!WALL&&i===WDAY?'true':'false','aria-label':n+' '+WD[i].getDate()+(td?', today':''),class:td?'tdy':null,onclick:()=>{WALL=false;WDAY=i;render()}},n.slice(0,3),h('small',{},td?'Today':WD[i].getDate()))}),h('button',{type:'button','aria-pressed':WALL?'true':'false',class:'wall',onclick:()=>{WALL=true;render()}},'Whole week'));
 CSEEN.clear();const days=WALL?D.map((_,i)=>daySec(i)):[daySec(WDAY)];
-$('grid').replaceChildren(...(setupNudge?[setupNudge]:[]),tabs,...days,catKey());
+$('grid').replaceChildren(...(setupNudge?[setupNudge]:[]),...[hsCard()].filter(Boolean),tabs,...days,catKey());
 $('pools').replaceChildren(listsEl(render))}
 // The lists flexible slots pick from. Shown on My week and My routine; re() redraws whichever page it's on.
 function listsEl(re){return h('details',{open:OPEN,ontoggle:e=>{OPEN=e.target.open}},h('summary',{},'Edit my lists'),h('p',{class:'sub'},'Flexible slots in your routine pick from these lists.'),h('div',{class:'pg'},Object.keys(S.pools).map(k=>h('div',{class:'f'},h('label',{for:'p'+k},PN[k]+' (one per line)'),h('textarea',{id:'p'+k,rows:7,onchange:e=>{S.pools[k]=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save();re()}},S.pools[k].join('\n')))),h('div',{class:'f'},h('label',{for:'cap'},'Most evenings with the same activity'),h('input',{id:'cap',type:'number',min:1,max:5,value:S.cap,onchange:e=>{S.cap=Math.max(1,Math.min(5,+e.target.value||3));save();re()}}))))}
@@ -940,10 +962,30 @@ e.replaceChildren(...[].concat(WO===0?null:h('div',{class:'stkr'},h('div',{class
 const DARKQ=matchMedia('(prefers-color-scheme:dark)'),isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':DARKQ.matches};
 // It sits at the bottom of the menu, which stays open so you can see the change.
 const TG=h('button',{type:'button',id:'tg'});
-function themeBtn(){const d=isDark(),b=TG,l=d?'Switch to light mode':'Switch to dark mode';b.title=l;b.setAttribute('aria-label',l);
+function themeBtn(){const d=isDark();$('tc').content=d?'#0B1110':'#E9EDEE';const b=TG,l=d?'Switch to light mode':'Switch to dark mode';b.title=l;b.setAttribute('aria-label',l);
 b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>')+'</svg>'}
 TG.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;lsSet('planitpro-theme',t);themeBtn()};
 DARKQ.addEventListener('change',themeBtn);themeBtn();
+// ---------- Home screen ----------
+// Android and computers can offer a one-press install; iPhones and iPads need the Share menu, so they get steps instead
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const HSK='planitpro-homescreen';let INST=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(cur==='week'&&!busyNow())render()});
+addEventListener('appinstalled',()=>{INST=null;lsSet(HSK,'1');if(cur==='week'&&!busyNow())render()});
+async function hsAdd(){const p=INST;if(!p)return hsPop();INST=null;try{p.prompt();const r=await p.userChoice;if(r&&r.outcome==='accepted')lsSet(HSK,'1')}catch(e){hsPop()}if(cur==='week')render()}
+function hsPop(){if(document.querySelector('.ov'))return;const prev=document.activeElement,ios=isIOS(),and=/Android/.test(navigator.userAgent);
+const close=()=>{ov.remove();document.removeEventListener('keydown',key);if(prev&&prev.isConnected)prev.focus()},key=e=>{if(e.key==='Escape')close()};
+const st=ios?[['Open planit-pro.app in Safari.'],['Press the Share button ',ic('share'),'. Can’t see it? Press the three dots first.'],['Scroll down and press ',h('b',{},'Add to Home Screen'),' ',ic('addb'),'.'],['Press ',h('b',{},'Add'),'.'],['Open Planit Pro from your home screen and sign in once.']]
+:and?[['Open planit-pro.app in Chrome.'],['Press the three dots at the top right.'],['Press ',h('b',{},'Add to Home screen'),' or ',h('b',{},'Install app'),'.']]
+:[['Open planit-pro.app in Chrome or Edge.'],['Look for the install button at the end of the address bar, or open the browser’s menu.'],['Press ',h('b',{},'Install'),'.']];
+const ok=h('button',{type:'button',class:'pri',onclick:close},'Got it');
+const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'hst'},h('div',{class:'hsh'},h('img',{class:'hsi',src:'icons/apple-touch-icon.png',alt:'',width:60,height:60}),h('h2',{id:'hst'},ios||and?'Add to your home screen':'Install Planit Pro')),
+h('p',{},'It opens full screen, like any other app.'),ios&&!USER?h('p',{},h('b',{},'Create an account first.'),' Without one, your week can’t follow you to the home screen version.'):null,h('ol',{class:'hso'},st.map(x=>h('li',{},x))),ok);
+const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);ok.focus()}
+// A small card on phones and tablets, once their week and streak are set up. "Not now" hides it for good on that device
+function hsCard(){if(WO!==0||isApp()||lsGet(HSK)||!S.rset||!S.setup||!S.sinfo||!(INST||isIOS())||!matchMedia('(pointer:coarse)').matches)return null;
+return h('div',{class:'nudge',role:'region','aria-label':'Add to your home screen'},h('div',{},h('b',{},'Open your week with one tap'),h('span',{},'Add Planit Pro to your home screen.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:hsAdd},INST?'Add it':'Show me how'),h('button',{type:'button',class:'lnk',onclick:()=>{lsSet(HSK,'1');render()}},'Not now')))}
 const V=[['week','My week'],['routine','My routine'],['saved','Saved weeks'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 const MCAT={workout:'fit',meals:'food',shopping:'food'};
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
@@ -956,7 +998,7 @@ $('mb').onclick=menu;
 // Pressing anywhere else, or Escape, closes the menu
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mb,#bm'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mn').hidden){shut();($('mb').offsetWidth?$('mb'):$('bm')).focus()}});
-function go(){const k0=location.hash.slice(1);cur=k0==='setup'||V.some(v=>v[0]===k0)?k0:'week';if(cur==='week'&&obDue()){try{history.replaceState(null,'','#setup')}catch(e){}cur='setup'}shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),TG);bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=k0==='setup'||V.some(v=>v[0]===k0)?k0:'week';if(cur==='week'&&obDue()){try{history.replaceState(null,'','#setup')}catch(e){}cur='setup'}shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),isApp()?'':h('button',{type:'button',id:'hsb',onclick:()=>{shut();hsAdd()}},isIOS()||/Android/.test(navigator.userAgent)?'Add to home screen':'Install the app'),TG);bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}ldUpd()}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
 // ---------- sign in ----------
@@ -1334,7 +1376,7 @@ else if(ASK.st==='done')k=[hd(WO?'Next week is planned':'Your week is planned'),
 else{const busy=ASK.st==='busy';k=[hd(WO?'Tell me about next week':'Tell me about your week'),h('label',{for:'askt',class:'vh'},'Describe your week'),
 h('textarea',{id:'askt',rows:2,maxlength:400,disabled:busy,'aria-describedby':'askp',placeholder:'For example: busy Tuesday, gym three times, dinner with Mum on Friday at 7',onfocus:askPeek,oninput:e=>{ASK.t=e.target.value},onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();askGo()}}},ASK.t),
 ASK.err?h('p',{class:'err',role:'alert'},ASK.err):ASK.msg?h('p',{role:'status'},ASK.msg):null,
-h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:askGo},busy?'Planning…':WO?'Plan next week':'Plan my week'),busy?null:h('button',{type:'button',class:'lnk',onclick:()=>{WO=WO?0:1;render();$('askt').focus()}},WO?'Plan this week instead':'Plan next week instead'),busy?h('span',{class:'sm',role:'status'},'This usually takes a few seconds.'):left()),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:askGo},busy?'Planning…':WO?'Plan next week':'Plan my week'),busy?null:h('button',{type:'button',class:'lnk',onclick:()=>{WO=WO?0:1;render();$('askt').focus()}},WO?'Plan this week instead':'Plan next week instead'),busy?h('div',{class:'ldr'},sqs(true),h('span',{class:'sm',role:'status'},'This usually takes a few seconds.')):left()),
 h('p',{class:'sm',id:'askp'},'You’ll see the changes before anything happens. Your sentence, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
 b.replaceChildren(h('section',{class:'ask','aria-labelledby':'askh'},k))}
 // ---------- Plus: AI meal plans ----------
@@ -1385,7 +1427,7 @@ h('div',{class:'form'},pick('Which week','maw',[[0,'This week'],[1,'Next week']]
 pick('People','map',[1,2,3,4,5,6,7,8].map(x=>[x,x]),S.mp.people||2,v=>{S.mp.people=+v;save()}),pick('Style','mat',MSTY.map(x=>[x,x]),S.mp.style||MSTY[0],v=>{S.mp.style=v;save()}),
 txt('Foods to avoid (we’ll remember these)','maa',S.mp.avoid||'','For example: nuts, mushrooms',v=>{S.mp.avoid=v.trim();clearTimeout(MA.tm);MA.tm=setTimeout(save,600)}),txt('Anything else? (optional)','mae',MA.extra,'For example: use up the chicken in the fridge',v=>{MA.extra=v})),
 h('fieldset',{},h('legend',{},'Days to plan'),h('div',{class:'mds'},D.map((n,i)=>{const gone=!MA.wo&&i<ti();return gone?null:h('label',{},h('input',{type:'checkbox',id:'mad'+i,disabled:busy,checked:MA.days.has(i),onfocus:askPeek,onchange:e=>{if(e.target.checked)MA.days.add(i);else MA.days.delete(i)}}),h('span',{},n.slice(0,3),md[i].dinner?h('span',{class:'sm'},' (replaces '+md[i].dinner+')'):null))}))),err(),
-h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:maGo},busy?'Planning…':'Plan my dinners'),busy?h('span',{class:'sm',role:'status'},'A full week usually takes 15 to 20 seconds.'):left()),label(),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:maGo},busy?'Planning…':'Plan my dinners'),busy?h('div',{class:'ldr'},sqs(true),h('span',{class:'sm',role:'status'},'A full week usually takes 15 to 20 seconds.')):left()),label(),
 sm('Your choices above, routine and that week’s events are sent to Claude, an AI made by Anthropic.')]}
 return[h('section',{class:'ask','aria-labelledby':'mah'},k)]}
 // ---------- Plus: AI workouts ----------
@@ -1435,7 +1477,7 @@ k=[hd('Build me a workout'),sm('Made for your time, kit and week. If you ran yes
 h('div',{class:'form'},pick('Day','wad',[0,1,2,3,4,5,6].map(o=>[o,wbDay(o)]),WB.day,v=>{WB.day=+v}),pick('Time','wam',WBO.mins.map(x=>[x,x+' minutes']),S.wp.mins||30,keep('mins',1)),pick('Kit','wak',same(WBO.kit),S.wp.kit||WBO.kit[0],keep('kit')),
 pick('Focus','waf',same(WBO.focus),WB.focus,v=>{WB.focus=v}),pick('Goal','wag',same(WBO.goal),S.wp.goal||WBO.goal[0],keep('goal')),pick('Level','wal',same(WBO.level),S.wp.level||WBO.level[0],keep('level')),
 txt('Injuries or moves to avoid (we’ll remember these)','waa',S.wp.avoid||'','For example: bad knee, no burpees',v=>{S.wp.avoid=v.trim();clearTimeout(WB.tm);WB.tm=setTimeout(save,600)}),txt('Anything else? (optional)','wae',WB.extra,'For example: something fun, small space',v=>{WB.extra=v})),err(),
-h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:wbGo},busy?'Building…':'Build my workout'),busy?h('span',{class:'sm',role:'status'},'This usually takes 5 to 10 seconds.'):left()),safe(),
+h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:busy,onclick:wbGo},busy?'Building…':'Build my workout'),busy?h('div',{class:'ldr'},sqs(true),h('span',{class:'sm',role:'status'},'This usually takes 5 to 10 seconds.')):left()),safe(),
 sm('Your choices above, including any injuries, are sent to Claude, an AI made by Anthropic, with your routine and that week’s events.')]}
 return[h('section',{class:'ask','aria-labelledby':'wah'},k)]}
 const manageBtn=()=>h('button',{type:'button',onclick:e=>toStripe('createPortal',{},e.currentTarget)},'Manage subscription');
