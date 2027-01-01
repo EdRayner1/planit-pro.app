@@ -318,6 +318,9 @@ button.tb,button.tb:active{background:none;color:inherit;box-shadow:none}.tb:foc
 #bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--sf);box-shadow:0 -3px 14px rgba(0,0,0,.18);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
 #bn a,#bn button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;box-shadow:none;border-radius:12px;color:var(--mu);text-decoration:none;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#bn .sv{width:24px;height:24px}#bn [aria-current],#bn [aria-expanded=true]{color:var(--ac);font-weight:600}
 #mn{position:fixed;top:auto;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:12;max-height:70vh;overflow:auto;border-radius:18px;border-color:transparent}}
+p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
+.swl{display:flex;flex-direction:column;gap:12px;max-width:680px}.sw{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.sw h3{margin:0;font-size:17px}.sw p{margin:0}.sw .sm{font-size:14px;color:var(--mu)}
+.sw .acts{display:flex;flex-wrap:wrap;gap:8px}.sw details{box-shadow:none;border:0;padding:0;background:none}.sw summary{cursor:pointer;font-weight:600;min-height:32px;color:var(--ac)}.sw dl{margin:6px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;font-size:14px}.sw dt{font-weight:600}.sw dd{margin:0;overflow-wrap:anywhere}.sw mark{background:var(--ac);color:var(--on);border-radius:6px;padding:0 5px}
 </style>
 </head>
 <body>
@@ -326,8 +329,9 @@ button.tb,button.tb:active{background:none;color:inherit;box-shadow:none}.tb:foc
 <div id="v-week">
 <div class="bar">
 <div><h1>My week</h1><p>Tap a square when it’s done. Press the dots, or hold a square down, for more.</p></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#routine" class="nb">Edit my routine</a><div class="wsw"><button type="button" class="pri" id="nw" aria-haspopup="true" aria-expanded="false" aria-controls="wm">This week ▾</button><div id="wm" hidden></div></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#routine" class="nb">Edit my routine</a><a href="#saved" class="nb">Saved weeks</a><div class="wsw"><button type="button" class="pri" id="nw" aria-haspopup="true" aria-expanded="false" aria-controls="wm">This week ▾</button><div id="wm" hidden></div></div></div>
 </div>
+<p class="syn" aria-live="polite"></p>
 <div id="today"></div>
 <div id="stk"></div>
 <div id="grid"></div>
@@ -361,27 +365,96 @@ const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{mp:{},wp:{},cat:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{vers:[],wks:[],mp:{},wp:{},cat:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.cat=r.cat&&typeof r.cat==='object'&&!Array.isArray(r.cat)?r.cat:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.vers=Array.isArray(r.vers)?r.vers:[];r.wks=Array.isArray(r.wks)?r.wks:[];r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.cat=r.cat&&typeof r.cat==='object'&&!Array.isArray(r.cat)?r.cat:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
+function save(){verNote();persist();cloudSave()}
 // ---------- Firebase: accounts and sync ----------
 // These values identify the Firebase project. They are public by design; access is protected by Firestore rules.
 const FBV='13.5.1',FBC={apiKey:'AIzaSyDP8r8Tc-2T6tO81Ib5664Jv8D2WBSeBEY',authDomain:'planit-pro-4c01a.firebaseapp.com',projectId:'planit-pro-4c01a',storageBucket:'planit-pro-4c01a.firebasestorage.app',messagingSenderId:'58886153457',appId:'1:58886153457:web:b25004e88078bab4943550'};
 let fbp=null,USER=null,SYNC='',sT=null,LOADING=false;
 function FB(){if(!fbp){const u=n=>'https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+n+'.js';fbp=Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]).then(([a,au,fs])=>{const app=a.initializeApp(FBC);return{app,au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)}});fbp.catch(()=>{fbp=null})}return fbp}
 const SYNC_ERR='Couldn’t sync just now. Your changes are saved on this device and will sync next time.';
-function setSync(t){SYNC=t;const e=$('syn');if(e)e.textContent=t}
-function cloudSave(){if(!USER||LOADING)return;clearTimeout(sT);setSync('Saving…');sT=setTimeout(cloudPush,1200)}
-// The plan is stored as one JSON string per person, at users/{uid}
-async function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return;const uid=USER.uid;try{const{fs,db}=await FB();await fs.setDoc(fs.doc(db,'users',uid),{plan:JSON.stringify(S),updated:fs.serverTimestamp()});if(USER&&USER.uid===uid)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}}
-// On sign-in: if the account already has a plan, load it. If not, upload this device's plan to the account.
-async function cloudLoad(user){LOADING=true;setSync('Syncing…');try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;if(d&&d.plan){S=merge(JSON.parse(d.plan));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}roll();refresh();setSync('All changes synced')}else{LOADING=false;await cloudPush()}}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}}
+function setSync(t){SYNC=t;document.querySelectorAll('.syn').forEach(e=>{e.textContent=synText()})}
+const synText=()=>!USER?'Saved on this device only. Sign in to keep it on all your devices.':SYNC===SYNC_ERR?SYNC_ERR:SYNC==='All changes synced'?'✓ Saved to your account':SYNC||'Checking your account…';
+// How saving works. The plan is one JSON string per person, at users/{uid}. BASE is the account copy this page last agreed with,
+// so comparing BASE, this page and the account shows who changed what. Changes from two devices are merged, never overwritten.
+// BASE is kept beside the plan in this browser, so changes made just before closing (or offline) are merged in next time.
+const KB='planitpro-base';
+let BASE=null,BUID='',LIVE=false,LATE=null,SUN=null,PUSH=null;
+function persist(){try{localStorage.setItem(K,JSON.stringify(S));if(BASE)localStorage.setItem(KB,JSON.stringify({u:BUID,p:BASE}));else localStorage.removeItem(KB)}catch(e){}}
+const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const canon=x=>JSON.stringify(x,(k,v)=>isO(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v);
+const same=(a,b)=>canon(a)===canon(b);
+// Lists: what either side added is kept, what either side removed goes
+function m3list(b,m,t){const id=x=>isO(x)&&x.id?'#'+x.id:canon(x),mp=l=>new Map(l.map(x=>[id(x),x])),B=mp(b),M=mp(m),T=mp(t),out=[];
+t.forEach(x=>{const k=id(x);if(M.has(k))out.push(m3(B.get(k),M.get(k),x));else if(!B.has(k)||!same(B.get(k),x))out.push(x)});
+m.forEach(x=>{const k=id(x);if(!T.has(k)&&(!B.has(k)||!same(B.get(k),x)))out.push(x)});return out}
+// b is the last agreed value, m is mine, t is the account's. If both changed the same thing, mine (the newer save) is used
+function m3(b,m,t){if(same(m,t)||same(t,b))return m;if(same(m,b))return t;if(m===undefined)return t;if(t===undefined)return m;
+if(isO(m)&&isO(t)){const o={},B=isO(b)?b:{};new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const v=m3(B[k],m[k],t[k]);if(v!==undefined)o[k]=v});return o}
+if(Array.isArray(m)&&Array.isArray(t)){const B=Array.isArray(b)?b:[];return B.length===m.length&&m.length===t.length&&!m.some(x=>isO(x)&&x.id)?m.map((x,i)=>m3(B[i],x,t[i])):m3list(B,m,t)}
+return m}
+// A copy of a plan brought up to this week, so ticks from different weeks are never mixed
+function rolled(p){const keep=S;try{S=merge(p);rollCore();return S}finally{S=keep}}
+function mergePlans(b0,m0,t0){const b=rolled(b0),m=rolled(m0),t=rolled(t0),out={};
+new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{if(k==='r'||k==='d'||k==='vers'||k==='hist')return;const v=m3(b[k],m[k],t[k]);if(v!==undefined)out[k]=v});
+out.best=Math.max(m.best||0,t.best||0);
+out.hist={...t.hist};Object.keys(m.hist).forEach(w=>{if(!out.hist[w]||!same(m.hist[w],(b.hist||{})[w]))out.hist[w]=m.hist[w]});
+const at=(p,i,k,n)=>{let c=0;for(let j=0;j<p.r[i].length;j++)if(canon(p.r[i][j])===k&&c++===n)return p.d[i][j]};
+out.r=m.r.map((_,i)=>{const x=same(m.r[i],b.r[i])?t.r[i]:same(t.r[i],b.r[i])?m.r[i]:m3list(b.r[i],m.r[i],t.r[i]);return jc(x).sort((p,q)=>p.t.localeCompare(q.t))});
+out.d=out.r.map((day,i)=>{const seen={};return day.map(s=>{const k=canon(s),n=seen[k]=(seen[k]===undefined?0:seen[k]+1);return jc(m3(at(b,i,k,n),at(m,i,k,n),at(t,i,k,n))||{v:'',x:0})})});
+out.vers=verTidy([...m.vers,...t.vers]);return merge(out)}
+// ---------- Earlier versions: a copy of the week is kept each time it changes ----------
+let VID='',VT0=0,VSIG='';
+const weekSig=p=>canon([p.r,p.d?p.d.map(d=>d.map(x=>x.v)):p.v]);
+const verTidy=l=>{const ids=new Map();l.forEach(x=>{if(x&&x.id&&Array.isArray(x.r)&&x.r.length===7&&(!ids.has(x.id)||ids.get(x.id).at<x.at))ids.set(x.id,x)});const sg=new Set();return[...ids.values()].sort((a,b)=>b.at-a.at||(a.id<b.id?-1:1)).filter(x=>{const g=weekSig(x);if(sg.has(g))return false;sg.add(g);return true}).slice(0,15)};
+const newVer=(p,why)=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:Date.now(),why:why||'',r:jc(p.r),v:p.d.map(d=>d.map(x=>x.v))});
+// Keep the week as it is now, if that exact week isn't kept already. The next change starts a new version
+function keepVer(p,why,into){const q=into||S,g=weekSig(p);if(!q.vers.some(x=>weekSig(x)===g))q.vers=verTidy([newVer(p,why),...q.vers]);VID='';VSIG=weekSig(q)}
+// Changes made within half an hour of each other count as one version
+function verNote(){const g=weekSig(S);if(g===VSIG)return;VSIG=g;let e=VID&&Date.now()-VT0<18e5?S.vers.find(x=>x.id===VID):null;
+if(e){e.at=Date.now();e.r=jc(S.r);e.v=S.d.map(d=>d.map(x=>x.v))}else{e=newVer(S);S.vers.unshift(e);if(S.vers.length>15)S.vers.length=15;VID=e.id;VT0=Date.now()}}
+// Don't swap the plan under someone who is typing or has a pop-up open
+const busyNow=()=>{const a=document.activeElement;return!!document.querySelector('.ov')||!!a&&(/^(TEXTAREA|SELECT)$/.test(a.tagName)||a.tagName==='INPUT'&&!/^(checkbox|radio|button)$/.test(a.type))};
+// Bring in the account's copy, keeping anything changed here
+function absorb(p){if(p===BASE){LATE=null;return}if(busyNow()){LATE=p;return}LATE=null;
+const acc=merge(JSON.parse(p)),was=canon(S),g=weekSig(S),n=BASE?mergePlans(JSON.parse(BASE),S,acc):rolled(acc);
+if(S.rset&&weekSig(n)!==g)keepVer(S,'',n);
+S=n;BASE=p;BUID=USER?USER.uid:BUID;if(weekSig(S)!==g)VID='';VSIG=weekSig(S);persist();
+if(canon(S)!==was)refresh();
+if(canon(S)!==canon(acc)){mark(1);cloudSave()}else setSync('All changes synced')}
+function cloudSave(){if(!USER)return;setSync('Saving…');if(LOADING)return;clearTimeout(sT);sT=setTimeout(cloudPush,600)}
+// Save to the account. It reads the account first, in the same step, so a page that has been open for days can't undo newer changes
+function cloudPush(){clearTimeout(sT);sT=null;if(!USER)return Promise.resolve();return PUSH=(PUSH||Promise.resolve()).then(pushOnce)}
+async function pushOnce(){if(!USER)return;const uid=USER.uid;try{const{fs,db}=await FB(),ref=fs.doc(db,'users',uid);let w=null,load=false;
+await fs.runTransaction(db,async tx=>{w=null;load=false;const sn=await tx.get(ref),rp=(sn.exists()&&sn.data().plan)||null;if(!USER||USER.uid!==uid)return;
+if(rp&&!(BASE&&BUID===uid)){load=true;return}
+const cur=canon(S);w=!rp||rp===BASE?JSON.stringify(S):JSON.stringify(mergePlans(JSON.parse(BASE),S,JSON.parse(rp)));
+if(rp&&(w===rp||rp===BASE&&cur===canon(JSON.parse(rp)))){w=rp;return}tx.set(ref,{plan:w,updated:fs.serverTimestamp()})});
+if(!USER||USER.uid!==uid)return;if(load)return cloudLoad(USER);
+if(w){if(!BASE){BASE=w;BUID=uid;persist()}absorb(w)}if(!sT&&!LATE)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}}
+// On sign-in and on every page load: bring in the account's plan. If the account has none, upload this device's plan
+async function cloudLoad(user){if(LOADING)return;LOADING=true;setSync('Syncing…');let up=false;try{const{fs,db}=await FB(),snap=await fs.getDoc(fs.doc(db,'users',user.uid));if(USER!==user)return;const d=snap.exists()?snap.data():null;
+if(d&&d.plan){if(BUID!==user.uid)BASE=null;
+if(!BASE){const mine=S,acc=merge(JSON.parse(d.plan));S=rolled(acc);if(mine.rset&&weekSig(mine)!==weekSig(S)&&weekSig(mine)!==weekSig(fresh()))keepVer(mine,'found');
+if(S.rset)keepVer(S);BASE=d.plan;BUID=user.uid;VID='';VSIG=weekSig(S);mark(1);persist();refresh();up=canon(S)!==canon(acc)}
+else if(d.plan===BASE){up=canon(S)!==canon(merge(JSON.parse(BASE)))}else absorb(d.plan)}
+else{BASE=null;BUID=user.uid;up=true}
+LIVE=true;watchDoc(user,fs,db);if(!up&&!sT)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}
+if(USER===user&&up)await cloudPush()}
+// While the page is open, changes made on other devices arrive by themselves
+function watchDoc(user,fs,db){if(SUN)SUN();SUN=fs.onSnapshot(fs.doc(db,'users',user.uid),s=>{if(USER!==user||s.metadata&&s.metadata.hasPendingWrites)return;const p=s.exists()&&s.data().plan;if(p&&BASE)absorb(p)},()=>{SUN=null;LIVE=false})}
+function syncTick(){if(!USER||LOADING)return;if(!LIVE)cloudLoad(USER);else if(SYNC===SYNC_ERR)cloudPush()}
+addEventListener('online',syncTick);setInterval(()=>{if(LATE&&USER)absorb(LATE)},1500);
+// Leaving the page: finish whatever is being typed, and save straight away
+function leaving(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();if(sT)cloudPush()}
+addEventListener('pagehide',leaving);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()});
 function refresh(){if(cur==='week')render();else other()}
-function acct(){[$('si'),document.querySelector('#mn a[href="#signin"]')].forEach(a=>{if(a)a.textContent=USER?'Account':'Sign in'});navUpd()}
+function acct(){setSync(SYNC);[$('si'),document.querySelector('#mn a[href="#signin"]')].forEach(a=>{if(a)a.textContent=USER?'Account':'Sign in'});navUpd()}
 // Top bar: the signed-out sign-in page shows only the brand; everywhere else shows the usual buttons
 function navUpd(){const bare=cur==='signin'&&!USER;$('bk').hidden=cur==='week'||bare;$('si').hidden=cur==='signin';$('mb').hidden=$('bn').hidden=bare;if(bare)shut()}
 // Landing: anyone not signed in arrives on sign-in, whatever address they typed. NEXT is where they meant to go,
@@ -389,12 +462,12 @@ function navUpd(){const bare=cur==='signin'&&!USER;$('bk').hidden=cur==='week'||
 const flag=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)==='1';if(v)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){return false}};
 const SIGNED='planitpro-signedin';
 let LAND=false,NEXT='week';
-async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);acct();if(!u||!was||was.uid!==u.uid)watchPlan(u);if(u&&(!was||was.uid!==u.uid))cloudLoad(u);if(!u)setSync('');
+async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);acct();if(!u||!was||was.uid!==u.uid)watchPlan(u);if(!u){if(SUN)SUN();SUN=null;LIVE=false;LATE=null;setSync('')}if(u&&(!was||was.uid!==u.uid)){LIVE=false;cloudLoad(u)}
 if(LAND){LAND=false;if(u&&cur==='signin'){location.hash=NEXT;return}}
 if(cur==='signin'||cur==='pricing'&&PAY())other()})}catch(e){}}
-async function signOut(){if(sT)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
+async function signOut(){if(sT||PUSH||SYNC===SYNC_ERR)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
 try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
-S=fresh();try{localStorage.removeItem(K)}catch(e){}flag(SIGNED,false);try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
+S=fresh();BASE=null;BUID='';LATE=null;VID='';VSIG=weekSig(S);try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}flag(SIGNED,false);try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
 function cnt(){const c={};S.r.forEach((d,i)=>d.forEach((s,j)=>{if(s.p==='evening'){const v=S.d[i][j].v;c[v]=(c[v]||0)+1}}));return c}
 function pick(i,j){const s=S.r[i][j],cur=S.d[i][j].v,c=cnt();let o=(S.pools[s.p]||[]).filter(x=>x!==cur);const ok=o.filter(x=>s.p!=='evening'||EX.includes(x)||(c[x]||0)<S.cap);if(ok.length)o=ok;if(!o.length)return;
 // Smart Shuffle: once there are 3+ finished weeks, favour activities that actually get done (on this weekday if known)
@@ -582,7 +655,8 @@ for(let c=0;c<400;c++){d.setDate(d.getDate()-1);const x=dstate(d,false);if(x==='
 // grace: the most recent past day with starred tasks was missed, but the streak behind it carried on
 return{n,st,grace:g>=0&&n>g}}
 function mark(keep){const k=tkey(new Date()),s0=dstate(new Date(),true);if(s0==='rest')S.sd[k]=2;else if(s0==='done')S.sd[k]=1;else if(!keep)delete S.sd[k];const r=streak();if(r.n>S.best)S.best=r.n}
-function roll(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>53)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){if(S.nx&&S.nx.wk===m)S.d.forEach((r,i)=>r.forEach((x,j)=>{const v=nxGet(i,j);if(v)x.v=v}));if(S.nx&&S.nx.wk<=m)S.nx=null;S.wk=m;save()}mark(1)}
+function roll(){if(rollCore())save();mark(1)}
+function rollCore(){const d=new Date();d.setDate(d.getDate()-ti());const m=tkey(d);if(S.wk&&S.wk!==m){S.hist=S.hist||{};S.hist[S.wk]={x:S.d.map(r=>r.map(v=>v.x?1:0)),v:S.d.map(r=>r.map(v=>v.v)),r:jc(S.r)};const ks=Object.keys(S.hist).sort();while(ks.length>53)delete S.hist[ks.shift()];S.d.forEach(r=>r.forEach(x=>{x.x=0}))}if(S.wk!==m){if(S.nx&&S.nx.wk===m)S.d.forEach((r,i)=>r.forEach((x,j)=>{const v=nxGet(i,j);if(v)x.v=v}));if(S.nx&&S.nx.wk<=m)S.nx=null;S.wk=m;return true}return false}
 // S.nx holds choices made ahead for next week: {wk: its Monday, v: {'day_slot': {n: slot name, t: time, v: activity}}}
 function nxGet(i,j){const e=S.nx&&S.nx.v[i+'_'+j],s=(S.r[i]||[])[j];return e&&s&&s.p&&e.n===s.n&&e.t===s.t?e.v:''}
 const nxVal=(i,j)=>(S.nx&&S.nx.wk===tkey(wkDates(1)[0])&&nxGet(i,j))||S.d[i][j].v||'';
@@ -846,7 +920,7 @@ function themeBtn(){const d=isDark(),b=TG,l=d?'Switch to light mode':'Switch to 
 b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>')+'</svg>'}
 TG.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;lsSet('planitpro-theme',t);themeBtn()};
 DARKQ.addEventListener('change',themeBtn);themeBtn();
-const V=[['week','My week'],['routine','My routine'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
+const V=[['week','My week'],['routine','My routine'],['saved','Saved weeks'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
 const MCAT={workout:'fit',meals:'food',shopping:'food'};
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const mexp=v=>['mb','bm'].forEach(i=>{const e=$(i);if(e)e.setAttribute('aria-expanded',v?'true':'false')});
@@ -869,7 +943,7 @@ const aerr=e=>AERR[e&&e.code]||'Something went wrong. Try again.';
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function vAccount(){const nm=USER.displayName||USER.email;
 return h('div',{class:'auth'},h('div',{},h('h1',{},'Your account'),h('p',{class:'sub'},'Signed in as ',h('b',{},nm),USER.displayName&&USER.email?' ('+USER.email+')':'')),
-h('div',{class:'msg',id:'syn','aria-live':'polite'},SYNC||'All changes synced'),
+h('div',{class:'msg syn','aria-live':'polite'},synText()),
 h('p',{class:'sub'},'Your planner saves to your account, so it’s the same on every device you sign in on.'),
 h('button',{type:'button',class:'pri',onclick:()=>{location.hash='week'}},'Go to my week'),
 h('button',{type:'button',onclick:signOut},'Sign out'),
@@ -907,6 +981,26 @@ fld('ae','Email',h('input',{type:'email',id:'ae',autocomplete:'email',maxlength:
 h('div',{class:'f'},h('div',{class:'pwr'},h('label',{for:'ap'},'Password'),up?null:h('button',{type:'button',class:'lb',onclick:forgot},'Forgot password?')),h('div',{class:'pw'},pw,show),up?h('span',{class:'hint'},'At least 8 characters'):null),
 err,sb);
 return h('div',{class:'auth'},h('div',{},h('h1',{},up?'Create your account':'Welcome back'),h('p',{class:'sub'},up?'Save your plan and pick it up on any device.':'Sign in to sync your plan across your devices.')),seg,g,h('div',{class:'or'},'or'),form,st,h('p',{class:'ft'},'Just looking? ',h('a',{href:'#'+NEXT,onclick:()=>{NEXT='week'}},'Continue without an account')))}
+// ---------- Saved weeks: weeks you've named, earlier versions of this week, and weeks gone by ----------
+let SWM='';
+const swDate=(n,tm)=>new Date(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(tm?', '+new Date(n).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'');
+// Put a saved week in place of this one. Ticks stay on anything that's the same in both
+function useWeek(w,label){if(!confirm('Use this week ('+label+') instead of your week now? Your week now is kept under Earlier versions, so you can go back.'))return;keepVer(S);const r=jc(w.r);
+S.d=r.map((day,i)=>day.map((s,j)=>{const o=S.r[i].findIndex(x=>x.n===s.n&&x.t===s.t);return{v:(w.v[i]||[])[j]||'',x:o>=0?S.d[i][o].x:0}}));S.r=r;S.rset=true;mark(1);save();SWM='Done. My week is now: '+label+'.';other();$('swm').focus()}
+function swCard(w,title,sub,label,del){const now=weekSig(w)===weekSig(S),nm=(r,v)=>r.map((d,i)=>d.map((s,j)=>s.p&&v[i]&&v[i][j]?v[i][j]:s.n)),W=nm(w.r,w.v),C=nm(S.r,S.d.map(d=>d.map(x=>x.v))),all=new Set(C.flat().map(ckey)),has=[...new Set(W.flat())].filter(x=>!all.has(ckey(x)));
+return h('div',{class:'sw'},h('h3',{},title),sub?h('p',{class:'sm'},sub):null,
+now?h('p',{class:'sm'},'This is your week now.'):has.length?h('p',{},'Has: ',has.slice(0,8).map((x,i)=>[i?', ':'',h('b',{},x)]),has.length>8?' and '+(has.length-8)+' more':''):h('p',{class:'sm'},'Same activities as now, with different times, days or choices.'),
+h('details',{},h('summary',{},'See the whole week'),h('dl',{},D.map((d,i)=>[h('dt',{},d.slice(0,3)),h('dd',{},W[i].length?W[i].map((x,j)=>[j?', ':'',w.r[i][j].t+' ',C[i].some(y=>ckey(y)===ckey(x))?x:h('mark',{},x)]):'Nothing planned')]))),
+now&&!del?null:h('div',{class:'acts'},now?null:h('button',{type:'button',class:'pri',onclick:()=>useWeek(w,label)},'Use this week'),del?h('button',{type:'button',onclick:del},'Delete'):null))}
+function vSaved(){const inp=h('input',{type:'text',id:'swn',maxlength:40,placeholder:'For example: Normal week, Holiday week'});
+const add=()=>{const n=inp.value.trim()||'My week, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}),v=newVer(S);S.wks.unshift({id:v.id,n,at:v.at,r:v.r,v:v.v});save();SWM='Saved as “'+n+'”.';inp.blur();other();$('swm').focus()};
+inp.onkeydown=e=>{if(e.key==='Enter')add()};
+const old=Object.keys(S.hist).sort().reverse().filter(k=>S.hist[k].r&&S.hist[k].v).slice(0,8),vs=S.vers;
+const el=h('div',{},h('p',{class:'sub'},'Every change you make to your week is kept here, so you can always go back. You can also save a week with a name and use it again.'),h('p',{class:'syn','aria-live':'polite'},synText()),
+h('div',{class:'row'},h('div',{class:'f'},h('label',{for:'swn'},'Name for this week'),inp),h('button',{type:'button',class:'pri',onclick:add},'Save this week')),h('p',{id:'swm',class:'sub',tabindex:'-1',role:'status',style:'outline:none'},SWM),
+h('h2',{class:'sh'},'Weeks you’ve saved'),S.wks.length?h('div',{class:'swl'},S.wks.map(w=>swCard(w,w.n,'Saved '+swDate(w.at),w.n,()=>{if(!confirm('Delete “'+w.n+'”? This can’t be undone.'))return;S.wks=S.wks.filter(x=>x.id!==w.id);save();SWM='Deleted “'+w.n+'”.';other();$('swm').focus()}))):h('p',{class:'sub'},'None yet. Give this week a name above to keep it.'),
+h('h2',{class:'sh'},'Earlier versions'),vs.length?h('div',{class:'swl'},vs.map(w=>swCard(w,swDate(w.at,true),w.why==='found'?'Found on one of your devices. It may not have reached your account.':'',swDate(w.at,true)))):h('p',{class:'sub'},'These appear when you change your week.'),
+old.length?[h('h2',{class:'sh'},'Weeks gone by'),h('div',{class:'swl'},old.map(k=>{const l='week of '+dstr(k).toLocaleDateString('en-GB',{day:'numeric',month:'long'});return swCard(S.hist[k],l[0].toUpperCase()+l.slice(1),'',l)}))]:null);SWM='';return el}
 // ---------- My routine: each person sets their own week ----------
 let RD=ti(),RMSG='';
 const KINDS=()=>[['','Fixed: the same every week'],...Object.keys(S.pools).map(k=>[k,'Flexible: pick from '+PN[k]])];
@@ -923,8 +1017,8 @@ const rm=h('button',{type:'button','aria-label':'Remove '+s.n+' at '+s.t,onclick
 return h('div',{class:'rrow'},tm,nm,kd,rm)});
 const add=()=>{const last=day[day.length-1];let t='09:00';if(last){const[hh,mm]=last.t.split(':').map(Number);t=String(Math.min(23,hh+1)).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
 S.r[i].push({t,n:'New activity'});S.d[i].push({v:'',x:0});rchg(i);const ins=[...document.querySelectorAll('.rrow input[type=text]')].filter(x=>x.value==='New activity').pop();if(ins){ins.focus();ins.select()}};
-const copyTo=(ks,label)=>{if(!confirm('Replace '+label+' with '+D[i]+'’s routine? Any ticks on those days this week will be cleared.'))return;ks.forEach(k=>{if(k===i)return;S.r[k]=jc(S.r[i]);S.d[k]=S.d[i].map(x=>({v:x.v,x:0}))});S.rset=true;RMSG='Copied '+D[i]+' to '+label+'.';mark(1);save();other()};
-const reset=()=>{if(!confirm('Replace your whole routine with the starter routine? Your lists, streak and past weeks stay as they are.'))return;S.r=jc(STARTER);S.d=dState(STARTER);S.rset=true;RMSG='Routine reset to the starter routine.';mark(1);save();other()};
+const copyTo=(ks,label)=>{if(!confirm('Replace '+label+' with '+D[i]+'’s routine? Any ticks on those days this week will be cleared.'))return;keepVer(S);ks.forEach(k=>{if(k===i)return;S.r[k]=jc(S.r[i]);S.d[k]=S.d[i].map(x=>({v:x.v,x:0}))});S.rset=true;RMSG='Copied '+D[i]+' to '+label+'.';mark(1);save();other()};
+const reset=()=>{if(!confirm('Replace your whole routine with the starter routine? Your lists, streak and past weeks stay as they are.'))return;keepVer(S);S.r=jc(STARTER);S.d=dState(STARTER);S.rset=true;RMSG='Routine reset to the starter routine.';mark(1);save();other()};
 return h('div',{},h('p',{class:'sub'},'Set what a normal week looks like. Fixed slots are the same every week. Flexible slots let you pick, or shuffle, from one of your lists each week.'),
 tabs,h('h2',{class:'sh'},D[i]),
 h('div',{class:'rlist'},rows.length?rows:h('p',{class:'sub'},'Nothing planned. Add something, or leave '+D[i]+' as a free day.')),
@@ -933,7 +1027,7 @@ h('div',{class:'row'},h('span',{class:'sub',style:'margin:0'},'Copy '+D[i]+' to:
 h('div',{id:'rms',class:'sub','aria-live':'polite'},RMSG),
 listsEl(other),
 h('div',{class:'row'},h('button',{type:'button',onclick:()=>{location.hash='week'}},'Done, show my week'),h('button',{type:'button',class:'lnk',onclick:reset},'Start again from the starter routine')))}
-function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
+function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={saved:vSaved,routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
 const dstr=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
@@ -1290,7 +1384,7 @@ const close=()=>{ov.remove();document.removeEventListener('keydown',key);if(prev
 const key=e=>{if(e.key==='Escape')close()};
 let when='';if(ok&&o._saved){const d=new Date(o._saved);if(!isNaN(d))when=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 const n=ok?Object.keys(o.hist||{}).length+(o.wk?1:0):0;
-const go=h('button',{type:'button',class:'pri',onclick:()=>{const src=jc(o);delete src._app;delete src._saved;S=merge(src);roll();save();render();close();other();const m=$('ydm');if(m)m.textContent='Backup restored. Your planner is back to how it was'+(when?' on '+when:'')+'.'}},'Replace my planner');
+const go=h('button',{type:'button',class:'pri',onclick:()=>{const src=jc(o);delete src._app;delete src._saved;keepVer(S,'restore');const vs=S.vers;S=merge(src);S.vers=verTidy([...vs,...S.vers]);VID='';roll();save();render();close();other();const m=$('ydm');if(m)m.textContent='Backup restored. Your planner is back to how it was'+(when?' on '+when:'')+'.'}},'Replace my planner');
 const md=ok?h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'rsh'},h('h2',{id:'rsh'},'Restore this backup?'),
 h('p',{},when?'This backup was saved on '+when+'.':'This backup doesn’t say when it was saved.',n?' It has '+n+(n===1?' week':' weeks')+' of history.':''),
 h('p',{},'Restoring replaces everything in your planner now, on every device you’re signed in on. If you might want today’s version back, download a copy first.'),
@@ -1298,11 +1392,12 @@ h('div',{class:'acts'},go,h('button',{type:'button',onclick:expBackup},'Download
 :h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'rsh'},h('h2',{id:'rsh'},'That file can’t be restored'),h('p',{},'It isn’t a Planit Pro backup. Choose a file you downloaded with “Download a backup”; its name starts with planit-pro-backup.'),h('div',{class:'acts'},h('button',{type:'button',class:'pri',onclick:close},'OK')));
 const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);md.querySelector('button').focus()}
 function init(){plusQuery();
-try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r));const b=JSON.parse(localStorage.getItem(KB)||'null');if(r&&b&&b.u&&b.p){BASE=b.p;BUID=b.u}}catch(e){}
+if(S.rset)keepVer(S);VSIG=weekSig(S);
 if(!flag(SIGNED)){const want=location.hash.slice(1);if(V.some(v=>v[0]===want)&&want!=='signin')NEXT=want;history.replaceState(null,'','#signin');LAND=true}
 roll();render();go();fbInit()}
 let lastD=tkey(new Date());
-function tick(){const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk,#today')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
+function tick(){syncTick();const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk,#today')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
 init();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 </script>
 </body>
