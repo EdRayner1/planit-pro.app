@@ -321,6 +321,26 @@ button.tb,button.tb:active{background:none;color:inherit;box-shadow:none}.tb:foc
 p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
 .swl{display:flex;flex-direction:column;gap:12px;max-width:680px}.sw{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.sw h3{margin:0;font-size:17px}.sw p{margin:0}.sw .sm{font-size:14px;color:var(--mu)}
 .sw .acts{display:flex;flex-wrap:wrap;gap:8px}.sw details{box-shadow:none;border:0;padding:0;background:none}.sw summary{cursor:pointer;font-weight:600;min-height:32px;color:var(--ac)}.sw dl{margin:6px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;font-size:14px}.sw dt{font-weight:600}.sw dd{margin:0;overflow-wrap:anywhere}.sw mark{background:var(--ac);color:var(--on);border-radius:6px;padding:0 5px}
+/* Extra colours for exercise. They replace the fitness green on one square */
+.x-teal{--k-fit:#0B7A7A;--i-fit:#FFFFFF}.tl.dn.k-fit.x-teal{background:#0B7A7A59}.x-red{--k-fit:#B3211E;--i-fit:#FFFFFF}.tl.dn.k-fit.x-red{background:#B3211E59}.x-lime{--k-fit:#A9D32B;--i-fit:#1C2600}.tl.dn.k-fit.x-lime{background:#A9D32B59}.x-navy{--k-fit:#1B2A5E;--i-fit:#FFFFFF}.tl.dn.k-fit.x-navy{background:#1B2A5E59}.x-sky{--k-fit:#7CCBF2;--i-fit:#06283A}.tl.dn.k-fit.x-sky{background:#7CCBF259}.x-brown{--k-fit:#6F4320;--i-fit:#FFFFFF}.tl.dn.k-fit.x-brown{background:#6F432059}
+.hues{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.hues button{height:46px;min-height:0;padding:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}.hues i{width:32px;height:32px;border-radius:50%;background:var(--k-fit);color:var(--i-fit);display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid rgba(128,140,137,.55)}.hues [aria-pressed=true] i{box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--ink)}.hues .sv{width:18px;height:18px;stroke-width:3}
+/* ---------- Setting up a week: the welcome page and the questions ---------- */
+.ob{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.ob h1{font-size:28px;line-height:1.2;outline:none}.ob h2{font-size:17px}.ob p{margin:0}.ob .sub{margin:0;color:var(--mu)}
+.obp{display:flex;gap:4px}.obp i{height:6px;border-radius:3px;flex:1;background:var(--ln)}.obp i.on{background:var(--ac)}
+.obh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mu)}.obh button{background:none;box-shadow:none;color:var(--ac);padding:0 4px;text-decoration:underline}
+.obg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.obg>*{height:82px;border-radius:14px;padding:10px 11px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;font-weight:600;font-size:15px;line-height:1.2}.obg .sv{width:22px;height:22px}.obg span{display:flex;justify-content:space-between}
+.obg>div{box-shadow:0 2px 3px rgba(0,0,0,.2),0 5px 10px rgba(0,0,0,.22)}.obg [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.obc{background:var(--sf);border-radius:16px;box-shadow:var(--sh);padding:13px 14px;display:flex;flex-direction:column;gap:10px}.obr{display:flex;align-items:center;justify-content:space-between;gap:10px}.obr b{min-width:0;overflow-wrap:anywhere}
+.obt{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu)}.obt input,.obr input[type=time]{font-size:17px;font-weight:600;min-height:46px;width:118px;border:2px solid var(--ac);border-radius:10px;color:var(--ink)}.obr select{min-height:46px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);padding:0 8px;font-size:16px}
+.obd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.obd button{min-width:0;padding:0;height:44px}.obd [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
+.obk{display:flex;flex-wrap:wrap;gap:8px}.obk [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
+.obx{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.obx input{width:22px;height:22px;accent-color:var(--ac);margin:0;flex:none}
+.oba{display:flex;gap:8px}.oba input{flex:1;min-width:0;min-height:46px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--sf);font-size:16px}
+.obe{color:var(--ci);font-weight:600;flex-basis:100%}.obe:empty{display:none}
+.obn{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));z-index:2}.obn button{min-height:50px}.obn .pri{flex:1;font-size:17px;font-weight:600}
+.obs{margin:0;padding:4px 14px;list-style:none;gap:0}.obs li{display:flex;gap:13px;align-items:center;padding:11px 0}.obs li+li{border-top:1px solid var(--ln)}.obs b{display:block}.obs i{font-style:normal;width:32px;height:32px;flex:none;border-radius:50%;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:600}.obs span{color:var(--mu);font-size:15px}
+.ob .big{min-height:52px;font-size:18px;font-weight:600}.ob .ctr{text-align:center}.ob .tls{grid-template-columns:1fr 1fr}
+@media(max-width:345px){.obg{grid-template-columns:1fr 1fr}.obt input,.obr input[type=time]{width:106px}}
 </style>
 </head>
 <body>
@@ -365,10 +385,10 @@ const dState=r=>r.map(d=>d.map(s=>({v:s.v||'',x:0})));
 let S=fresh(),OPEN=false,WO=0;
 // My week shows one day at a time (WDAY, Monday = 0), or all seven when WALL is true
 let WDAY=(new Date().getDay()+6)%7,WALL=false;
-function fresh(){return{vers:[],wks:[],mp:{},wp:{},cat:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
+function fresh(){return{vers:[],wks:[],mp:{},wp:{},cat:{},hue:{},ci:{},hist:{},refl:{},days:{},stars:{},setup:false,sd:{},best:0,wk:'',shop:[],notes:{},wo:'',woT:'',saved:{workout:[],meals:[],shopping:[]},meal:null,cap:3,pools:jc(POOLS),r:jc(STARTER),rset:false,d:dState(STARTER)}}
 function merge(o){if(!(o&&o.pools&&o.d&&o.d.length===7))return fresh();const r=jc(o);
 if(!(Array.isArray(r.r)&&r.r.length===7)){if(!r.d.every((d,i)=>d.length===OLD_DEF[i].length))return fresh();r.r=jc(OLD_DEF);r.rset=false}
-r.vers=Array.isArray(r.vers)?r.vers:[];r.wks=Array.isArray(r.wks)?r.wks:[];r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.cat=r.cat&&typeof r.cat==='object'&&!Array.isArray(r.cat)?r.cat:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
+r.vers=Array.isArray(r.vers)?r.vers:[];r.wks=Array.isArray(r.wks)?r.wks:[];r.rset=!!r.rset;r.r.forEach((day,i)=>{const d=r.d[i]=Array.isArray(r.d[i])?r.d[i]:[];while(d.length<day.length)d.push({v:day[d.length].v||'',x:0});d.length=day.length});r.loc=r.loc||'';r.mp=r.mp&&typeof r.mp==='object'?r.mp:{};r.wp=r.wp&&typeof r.wp==='object'?r.wp:{};r.cat=r.cat&&typeof r.cat==='object'&&!Array.isArray(r.cat)?r.cat:{};r.hue=isO(r.hue)?r.hue:{};r.nx=r.nx&&r.nx.v&&typeof r.nx.v==='object'?r.nx:null;r.hist=r.hist||{};r.ci=r.ci&&typeof r.ci==='object'?r.ci:{};r.refl=r.refl||{};r.days=r.days||{};Object.values(r.days).forEach(y=>{y.items=y.items||[];y.ev=y.ev||[]});r.stars=r.stars||{};r.setup=!!r.setup;r.sd=r.sd||{};r.best=r.best||0;r.wk=r.wk||'';r.shop=r.shop||[];r.notes=r.notes||{};r.wo=r.wo||'';r.meal=r.meal||null;r.woT=r.woT||'';r.saved=r.saved||{};['workout','meals','shopping'].forEach(k=>{r.saved[k]=r.saved[k]||[]});return r}
 const $=id=>document.getElementById(id);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}for(const c of k.flat(Infinity))if(c!=null)e.append(c);return e};
 function save(){verNote();persist();cloudSave()}
@@ -444,7 +464,7 @@ if(!BASE){const mine=S,acc=merge(JSON.parse(d.plan));S=rolled(acc);if(mine.rset&
 if(S.rset)keepVer(S);BASE=d.plan;BUID=user.uid;VID='';VSIG=weekSig(S);mark(1);persist();refresh();up=canon(S)!==canon(acc)}
 else if(d.plan===BASE){up=canon(S)!==canon(merge(JSON.parse(BASE)))}else absorb(d.plan)}
 else{BASE=null;BUID=user.uid;up=true}
-LIVE=true;watchDoc(user,fs,db);if(!up&&!sT)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}
+LIVE=true;watchDoc(user,fs,db);if(cur==='week'&&obDue())go();if(!up&&!sT)setSync('All changes synced')}catch(e){setSync(SYNC_ERR)}finally{LOADING=false}
 if(USER===user&&up)await cloudPush()}
 // While the page is open, changes made on other devices arrive by themselves
 function watchDoc(user,fs,db){if(SUN)SUN();SUN=fs.onSnapshot(fs.doc(db,'users',user.uid),s=>{if(USER!==user||s.metadata&&s.metadata.hasPendingWrites)return;const p=s.exists()&&s.data().plan;if(p&&BASE)absorb(p)},()=>{SUN=null;LIVE=false})}
@@ -456,7 +476,7 @@ addEventListener('pagehide',leaving);document.addEventListener('visibilitychange
 function refresh(){if(cur==='week')render();else other()}
 function acct(){setSync(SYNC);[$('si'),document.querySelector('#mn a[href="#signin"]')].forEach(a=>{if(a)a.textContent=USER?'Account':'Sign in'});navUpd()}
 // Top bar: the signed-out sign-in page shows only the brand; everywhere else shows the usual buttons
-function navUpd(){const bare=cur==='signin'&&!USER;$('bk').hidden=cur==='week'||bare;$('si').hidden=cur==='signin';$('mb').hidden=$('bn').hidden=bare;if(bare)shut()}
+function navUpd(){const bare=cur==='signin'&&!USER||cur==='setup';$('bk').hidden=cur==='week'||bare;$('si').hidden=cur==='signin'||cur==='setup';$('mb').hidden=$('bn').hidden=bare;if(bare)shut()}
 // Landing: anyone not signed in arrives on sign-in, whatever address they typed. NEXT is where they meant to go,
 // used after they sign in or press "Continue without an account". The flag lives outside the plan so it survives sign-out.
 const flag=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)==='1';if(v)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){return false}};
@@ -467,7 +487,7 @@ if(LAND){LAND=false;if(u&&cur==='signin'){location.hash=NEXT;return}}
 if(cur==='signin'||cur==='pricing'&&PAY())other()})}catch(e){}}
 async function signOut(){if(sT||PUSH||SYNC===SYNC_ERR)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
 try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
-S=fresh();BASE=null;BUID='';LATE=null;VID='';VSIG=weekSig(S);try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}flag(SIGNED,false);try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
+S=fresh();BASE=null;BUID='';LATE=null;VID='';VSIG=weekSig(S);try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}flag(SIGNED,false);obClear();try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
 function cnt(){const c={};S.r.forEach((d,i)=>d.forEach((s,j)=>{if(s.p==='evening'){const v=S.d[i][j].v;c[v]=(c[v]||0)+1}}));return c}
 function pick(i,j){const s=S.r[i][j],cur=S.d[i][j].v,c=cnt();let o=(S.pools[s.p]||[]).filter(x=>x!==cur);const ok=o.filter(x=>s.p!=='evening'||EX.includes(x)||(c[x]||0)<S.cap);if(ok.length)o=ok;if(!o.length)return;
 // Smart Shuffle: once there are 3+ finished weeks, favour activities that actually get done (on this weekday if known)
@@ -569,7 +589,7 @@ const CATP={cardio:'fit',cook:'food'},ckey=t=>String(t||'').trim().toLowerCase()
 function catGuess(t,p){const k=ckey(t),m=CATW.find(c=>c[1].test(k));return m?m[0]:CATP[p]||''}
 function catOf(t,p){const o=hasOwn(S.cat,ckey(t))?S.cat[ckey(t)]:null;return o==='none'?'':CATS[o]?o:catGuess(t,p)}
 // Line icons, drawn on a 24 by 24 grid
-const ICO={coffee:'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',fork:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1.5-3 4-3 7v3h3',bowl:'M3 11h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8zM9 7c0-2 2-1.500 2-4M14 7c0-2 2-1.500 2-4',cart:'M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01',
+const ICO={plus:'M12 5v14M5 12h14',yoga:'M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 8v6M12 10l-5 4M12 10l5 4M5 19c3-3 11-3 14 0',note:'M9 18V5l10-2v13M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0',pad:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.500 1.500h-7A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4zM8 11v3M6.500 12.500h3M16 12.500h.01',tv:'M4 6h16v11H4zM9 21h6',church:'M12 2v6M10 4h4M6 21V12l6-4 6 4v9M10 21v-4h4v4',leaf:'M5 19C5 9 11 5 20 5c0 9-4 14-12 14M5 21c1-5 4-8 9-10',coffee:'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',fork:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1.5-3 4-3 7v3h3',bowl:'M3 11h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8zM9 7c0-2 2-1.500 2-4M14 7c0-2 2-1.500 2-4',cart:'M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01',
 work:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',gym:'M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12',run:'M14 4.500a1 1 0 1 0 2 0a1 1 0 1 0-2 0M5 17l4-1 2-3M14 21l-1-5-3-3 2-5 4 3h3M7 10l2-2 3 0',bike:'M2 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 16l4-7h5l3 7M8 9h3M15 9l-1-3h3',
 swim:'M3 16c2 0 2 1.500 4.500 1.500S10 16 12 16s2 1.500 4.500 1.500S19 16 21 16M3 20.500c2 0 2 1 4.500 1s2.500-1 4.500-1 2 1 4.500 1 2.500-1 4.500-1M6 13l5-5 5 5M17 6.500h.01',golf:'M8 21V4l9 4-9 4M5 21h6',ppl:'M6 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6M18 14.500a5 5 0 0 1 3 4.500v1',trip:'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4',
 home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',moon:'M20.500 14.200A8.500 8.500 0 0 1 9.800 3.500a8.500 8.500 0 1 0 10.700 10.700z',drop:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',book:'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
@@ -578,16 +598,20 @@ shuffle:'M4 7h3l9 10h4M4 17h3l3-3M13 10l3-3h4M18 5l2 2-2 2M18 15l2 2-2 2',pin:'M
 const ic=(k,c)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','sv'+(c?' '+c:''));e.setAttribute('aria-hidden','true');p.setAttribute('d',ICO[k]);e.append(p);return e};
 const CATI={work:'work',food:'fork',fit:'gym',ppl:'ppl',trip:'trip',home:'home'};
 const ICW=[['coffee',/breakfast|coffee|brunch/],['cart',/shop|grocer|supermarket/],['bowl',/lunch|\bcook|batch|\bbak/],['bike',/cycl|\bbike|\bspin\b/],['swim',/swim/],['golf',/golf|driving range/],['run',/\brun\b|running|\bjog|walk|\bhik/],['book',/\bread|study|school|lecture|revis|homework/],['moon',/wind down|\bbed|sleep|\bnap\b|evening|\brest\b/],['drop',/shower|\bbath/],['home',/home/]];
-function icFor(t,c){const k=ckey(t);if(c==='ppl'||c==='trip')return CATI[c];if(c==='fit'&&/work ?out/.test(k))return'gym';if(c==='work'&&/\bwork\b/.test(k))return'work';const m=ICW.find(x=>x[1].test(k));return m?m[0]:CATI[c]||'list'}
+function icFor(t,c){const k=ckey(t);if(c==='ppl'&&/church|chapel/.test(k))return'church';if(c==='ppl'||c==='trip')return CATI[c];if(c==='fit'&&/yoga|pilates/.test(k))return'yoga';if(c==='fit'&&/work ?out/.test(k))return'gym';if(c==='work'&&/\bwork\b/.test(k))return'work';const m=ICW.find(x=>x[1].test(k));return m?m[0]:CATI[c]||'list'}
 // The colours on screen, for the key under the days
 let CSEEN=new Set();
 const kcls=c=>{if(c)CSEEN.add(c);return c?' k-'+c:''};
+// Exercise can have its own shade: S.hue is {'activity in lower case': shade}. No entry means the usual green
+const HUES={green:'Green',teal:'Teal',red:'Red',lime:'Lime',navy:'Navy',sky:'Sky blue',brown:'Brown'};
+const hcls=(t,c,H)=>{const x=(H||S.hue)[ckey(t)];return c==='fit'&&x&&x!=='green'&&hasOwn(HUES,x)?' x-'+x:''};
+const hueRow=(n,now,set)=>h('div',{class:'hues',role:'group','aria-label':'Colour for '+n},Object.entries(HUES).map(([k,l])=>h('button',{type:'button','aria-pressed':k===now?'true':'false','aria-label':l,title:l,onclick:()=>set(k)},h('i',{class:k==='green'?null:'x-'+k},k===now?ic('check'):null))));
 const catKey=(seen=CSEEN)=>{const L=Object.keys(CATS).filter(k=>seen.has(k));return L.length?h('p',{class:'key','aria-label':'What the colours mean'},L.map(k=>h('span',{class:'k-'+k},ic(CATI[k]),CATS[k][0]))):''};
 function catPop(t,p,id){const c=catOf(t,p),own=hasOwn(S.cat,ckey(t));
 const close=()=>{ov.remove();document.removeEventListener('keydown',key);const e=$(id);if(e)e.focus({preventScroll:true})},key=e=>{if(e.key==='Escape')close()};
 const set=v=>{if(v===null)delete S.cat[ckey(t)];else S.cat[ckey(t)]=v;save();render();close()};
 const bt=Object.entries(CATS).map(([k,[n]])=>h('button',{type:'button',class:'k-'+k,'aria-pressed':k===c?'true':'false',onclick:()=>set(k)},ic(CATI[k]),n));
-const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'kph'},h('h2',{id:'kph'},'Pick a colour'),h('p',{},'“'+t+'” will be this colour everywhere in My week.'),h('div',{class:'kp'},bt,h('button',{type:'button','aria-pressed':c?'false':'true',onclick:()=>set('none')},'No colour')),h('div',{class:'acts'},own?h('button',{type:'button',onclick:()=>set(null)},'Choose for me'):null,h('button',{type:'button',onclick:close},'Close')));
+const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'kph'},h('h2',{id:'kph'},'Pick a colour'),h('p',{},'“'+t+'” will be this colour everywhere in My week.'),h('div',{class:'kp'},bt,h('button',{type:'button','aria-pressed':c?'false':'true',onclick:()=>set('none')},'No colour')),c==='fit'?[h('p',{},'Which colour for this exercise?'),hueRow(t,S.hue[ckey(t)]||'green',k=>{if(k==='green')delete S.hue[ckey(t)];else S.hue[ckey(t)]=k;save();render();close()})]:null,h('div',{class:'acts'},own?h('button',{type:'button',onclick:()=>set(null)},'Choose for me'):null,h('button',{type:'button',onclick:close},'Close')));
 const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document.body.append(ov);document.addEventListener('keydown',key);(md.querySelector('[aria-pressed=true]')||bt[0]).focus()}
 // One square. Tap to tick or untick; the dots, a long press or a right-click open the panel.
 let LPT=0,LPD=false,POP='';
@@ -601,7 +625,7 @@ onclick:()=>{if(LPD){LPD=false;return}st.x=st.x?0:1;POP=key;mark();save();render
 onpointerdown:e=>{LPD=false;clearTimeout(LPT);if(e.button)return;const x=e.clientX,y=e.clientY;LPT=setTimeout(()=>{LPD=true;more()},500);b.onpointermove=m=>{if(Math.hypot(m.clientX-x,m.clientY-y)>10)clearTimeout(LPT)}},
 onpointerup:()=>clearTimeout(LPT),onpointercancel:()=>clearTimeout(LPT),onpointerleave:()=>clearTimeout(LPT),
 oncontextmenu:e=>{e.preventDefault();if(!document.querySelector('.ov')){LPD=e.pointerType==='touch';more()}}},tileIn(s,act,ca,st.x,sub));
-return h('div',{class:'tl'+kcls(ca)+(st.x?' dn':'')+(POP===key?' pop':''),'data-n':act+(sub?' · '+sub:'')},b,h('button',{type:'button',class:'mo3',id:'m'+key,title:'More','aria-label':'More for '+act+' at '+s.t,onclick:more},ic('dots')))}
+return h('div',{class:'tl'+kcls(ca)+hcls(act,ca)+(st.x?' dn':'')+(POP===key?' pop':''),'data-n':act+(sub?' · '+sub:'')},b,h('button',{type:'button',class:'mo3',id:'m'+key,title:'More','aria-label':'More for '+act+' at '+s.t,onclick:more},ic('dots')))}
 // The panel for one activity: tick it, shuffle or swap it, find somewhere nearby, change its colour or time
 function slotPop(i,j){const s=S.r[i][j],st=S.d[i][j],mid='m'+i+'_'+j;if(!s||!st||document.querySelector('.ov'))return;
 const close=()=>{ov.remove();document.removeEventListener('keydown',key);const e=$(mid);if(e)e.focus({preventScroll:true})},key=e=>{if(e.key==='Escape')close()};
@@ -609,14 +633,14 @@ const go=f=>()=>{close();f()},bt=(k,t,f,c)=>h('button',{type:'button',class:c||n
 const md=h('div',{class:'md',role:'dialog','aria-modal':'true','aria-labelledby':'sph'});
 const draw=()=>{const v=st.v,act=actOf(s,v),ca=catOf(act,s.p),o=s.p?(S.pools[s.p]||[]).filter(x=>x!==v):[];
 const put=x=>{st.v=x;save();render();draw();const e=$('sph');if(e)e.focus()};
-md.replaceChildren(h('div',{class:'shh'},h('span',{class:'ib'+(ca?' k-'+ca:'')},ic(icFor(act,ca))),h('div',{},h('h2',{id:'sph',tabindex:'-1',style:'outline:none'},act),h('p',{},(act!==s.n?s.n+', ':'')+D[i]+' at '+s.t))),
+md.replaceChildren(h('div',{class:'shh'},h('span',{class:'ib'+(ca?' k-'+ca:'')+hcls(act,ca)},ic(icFor(act,ca))),h('div',{},h('h2',{id:'sph',tabindex:'-1',style:'outline:none'},act),h('p',{},(act!==s.n?s.n+', ':'')+D[i]+' at '+s.t))),
 h('div',{class:'shg'},bt('check',st.x?'Not done yet':'Done',()=>{st.x=st.x?0:1;mark();save();render();close()},'pri'),
 s.p&&o.length?bt('shuffle','Shuffle',()=>{pick(i,j);put(st.v)}):null,
 NEAR(v)&&s.p?bt('pin',RTE(v)?'Plan a route':'Find nearby',go(()=>venue(v))):null,AWAY(v)?bt('trip','Plan it',go(awayPop)):null,
 v==='Short home workout'?bt('gym','Find a workout',go(homeWo)):s.p==='evening'?bt('clock','Running late',go(()=>{st.v='Short home workout';save();render();homeWo()})):null,
 mealOf(i,s,v)?bt('fork','Meal plan',go(()=>{location.hash='meals'})):null,
 bt('drop','Colour',go(()=>catPop(act,s.p,mid))),bt('pen','Edit routine',go(()=>{RD=i;location.hash='routine'}))),
-o.length?h('p',{},'Or swap it for'):null,o.length?h('div',{class:'shs'},o.map(x=>{const c=catOf(x,s.p);return h('button',{type:'button',class:c?'k-'+c:null,onclick:()=>put(x)},x)})):null,
+o.length?h('p',{},'Or swap it for'):null,o.length?h('div',{class:'shs'},o.map(x=>{const c=catOf(x,s.p);return h('button',{type:'button',class:c?'k-'+c+hcls(x,c):null,onclick:()=>put(x)},x)})):null,
 h('div',{class:'acts'},h('button',{type:'button',onclick:close},'Close')))};
 const ov=h('div',{class:'ov sht',onpointerdown:()=>{LPD=false},onclick:e=>{if(e.target===ov&&!LPD)close();LPD=false}},md);draw();document.body.append(ov);document.addEventListener('keydown',key);$('sph').focus({preventScroll:true})}
 // Lays squares two to a row on phones. Long names get a whole row, and so does one left on its own.
@@ -632,7 +656,7 @@ renderAsk();renderToday();renderStk();wm();
 const WD=wkDates(WO),cw=WO===0,hs=WO<0?S.hist[tkey(WD[0])]:null;
 const c=cnt();let tot=0,dn=0;S.d.forEach(d=>d.forEach(s=>{tot++;dn+=s.x?1:0}));
 const over=Object.keys(c).filter(k=>c[k]>S.cap&&!EX.includes(k));
-const setupNudge=cw&&!S.rset?h('div',{class:'nudge',role:'region','aria-label':'Set up your routine'},h('div',{},h('b',{},'Make this week yours'),h('span',{},'Is this routine right for you? Set your own times and activities for each day.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:()=>{location.hash='routine'}},'Set up my routine'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rset=true;save();render()}},'It’s fine as it is'))):null;
+const setupNudge=cw&&!S.rset?h('div',{class:'nudge',role:'region','aria-label':'Set up your routine'},h('div',{},h('b',{},'Make this week yours'),h('span',{},'Is this routine right for you? Set your own times and activities for each day.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:()=>{location.hash='setup'}},'Set up my week'),h('button',{type:'button',class:'lnk',onclick:()=>{S.rset=true;save();render()}},'It’s fine as it is'))):null;
 $('sum').replaceChildren(!cw?sumOther():h('div',{class:'sumi'},h('div',{},h('b',{},dn+' of '+tot),' done this week',tot?h('span',{class:'wsc',title:'Weekly score: the share of this week’s tasks you’ve ticked'},' · Score '+Math.round(dn/tot*100)+'%'):null),Object.keys(c).length?h('div',{},'Evenings: '+Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')):null,h('button',{type:'button',class:'lnk',onclick:()=>{RW=0;location.hash='reflect'}},'Reflect on this week'),over.length?h('div',{class:'warn'},over.map(k=>k+' is on '+c[k]+' evenings, over your limit of '+S.cap).join('. ')+'. Try Shuffle on one.'):null));
 const daySec=i=>{const n=D[i],k0=tkey(WD[i]);return h('section',{class:'day',id:'dy'+i,tabindex:'-1','aria-current':cw&&i===ti()?'date':null},h('h2',{},h('span',{},n,h('span',{class:'dd'},WD[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),cw&&i===ti()?h('small',{},'Today'+(S.ci[k0]?' '+MOODS[S.ci[k0].m][0]:'')):S.ci[k0]?h('small',{title:'Checked in: '+MOODS[S.ci[k0].m][1]+(S.ci[k0].n?'. '+S.ci[k0].n:'')},MOODS[S.ci[k0].m][0]+' '+MOODS[S.ci[k0].m][1]):null),S.ci[k0]&&S.ci[k0].n?h('p',{class:'sub cinote'},'“'+S.ci[k0].n+'”'):null,rd(k0).away?h('div',{},h('span',{class:'bdg'},'Rest or away')):null,dayParts(((hs&&hs.r)||S.r)[i],j=>cw?slot(i,j):slotRO(i,j,hs),cw?j=>S.d[i][j].x:null,WALL),cw&&!S.r[i].length?h('p',{class:'sub'},'Nothing in your routine today.'):null,dayExtras(k0))};
 const tabs=h('div',{class:'dtabs wtabs',role:'group','aria-label':'Day to show'},D.map((n,i)=>{const td=cw&&i===ti();return h('button',{type:'button','aria-pressed':!WALL&&i===WDAY?'true':'false','aria-label':n+' '+WD[i].getDate()+(td?', today':''),class:td?'tdy':null,onclick:()=>{WALL=false;WDAY=i;render()}},n.slice(0,3),h('small',{},td?'Today':WD[i].getDate()))}),h('button',{type:'button','aria-pressed':WALL?'true':'false',class:'wall',onclick:()=>{WALL=true;render()}},'Whole week'));
@@ -932,7 +956,7 @@ $('mb').onclick=menu;
 // Pressing anywhere else, or Escape, closes the menu
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mb,#bm'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mn').hidden){shut();($('mb').offsetWidth?$('mb'):$('bm')).focus()}});
-function go(){const k0=location.hash.slice(1);cur=V.some(v=>v[0]===k0)?k0:'week';shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),TG);bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
+function go(){const k0=location.hash.slice(1);cur=k0==='setup'||V.some(v=>v[0]===k0)?k0:'week';if(cur==='week'&&obDue()){try{history.replaceState(null,'','#setup')}catch(e){}cur='setup'}shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),TG);bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
 // ---------- sign in ----------
@@ -964,16 +988,16 @@ const pw=h('input',{type:'password',id:'ap',autocomplete:up?'new-password':'curr
 const show=h('button',{type:'button','aria-pressed':'false','aria-label':'Show password',onclick:()=>{const s=pw.type==='password';pw.type=s?'text':'password';show.textContent=s?'Hide':'Show';show.setAttribute('aria-pressed',s?'true':'false')}},'Show');
 const sb=h('button',{type:'submit',class:'pri'},up?'Create account':'Sign in');
 const busy=on=>{sb.disabled=on;g.disabled=on;sb.textContent=on?(up?'Creating account…':'Signing in…'):(up?'Create account':'Sign in')};
-const done=()=>{pw.value='';location.hash=NEXT;NEXT='week'};
+const done=isNew=>{pw.value='';location.hash=isNew&&NEXT==='week'&&untouched()?'setup':NEXT;NEXT='week'};
 const submit=async e=>{e.preventDefault();st.replaceChildren();err.textContent='';const em=$('ae').value.trim(),p=pw.value,n=up?$('an').value.trim():'';
 if(up&&!n){err.textContent='Enter your name.';return}
 if(!EMAIL.test(em)){err.textContent='Enter a valid email address.';return}
 if(!p){err.textContent='Enter your password.';return}
 if(up&&p.length<8){err.textContent='Use at least 8 characters for your password.';return}
-busy(true);try{const{au,auth}=await FB();if(up){const c=await au.createUserWithEmailAndPassword(auth,em,p);await au.updateProfile(c.user,{displayName:n})}else await au.signInWithEmailAndPassword(auth,em,p);done()}catch(x){err.textContent=aerr(x);busy(false)}};
+busy(true);try{const{au,auth}=await FB();if(up){const c=await au.createUserWithEmailAndPassword(auth,em,p);await au.updateProfile(c.user,{displayName:n})}else await au.signInWithEmailAndPassword(auth,em,p);done(up)}catch(x){err.textContent=aerr(x);busy(false)}};
 const forgot=async()=>{const em=$('ae').value.trim();st.replaceChildren();if(!EMAIL.test(em)){err.textContent='Enter your email above, then press Forgot password again.';$('ae').focus();return}err.textContent='';
 try{const{au,auth}=await FB();await au.sendPasswordResetEmail(auth,em);st.replaceChildren(h('div',{class:'msg'},'If there’s an account for '+em+', we’ve sent it a link to reset the password. Check your inbox and spam folder.'))}catch(x){err.textContent=aerr(x)}};
-const g=h('button',{type:'button',class:'gbtn',onclick:async()=>{err.textContent='';st.replaceChildren();busy(true);try{const{au,auth}=await FB();await au.signInWithPopup(auth,new au.GoogleAuthProvider());done()}catch(x){err.textContent=aerr(x);busy(false)}}},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
+const g=h('button',{type:'button',class:'gbtn',onclick:async()=>{err.textContent='';st.replaceChildren();busy(true);try{const{au,auth}=await FB();const c=await au.signInWithPopup(auth,new au.GoogleAuthProvider()),inf=au.getAdditionalUserInfo(c);done(!!(inf&&inf.isNewUser))}catch(x){err.textContent=aerr(x);busy(false)}}},h('span',{}),'Continue with Google');g.firstChild.outerHTML=GLOGO;
 const seg=h('div',{class:'seg',role:'group','aria-label':'Sign in or create an account'},h('button',{type:'button','aria-pressed':up?'false':'true',onclick:()=>mode('in')},'Sign in'),h('button',{type:'button','aria-pressed':up?'true':'false',onclick:()=>mode('up')},'Create account'));
 const form=h('form',{novalidate:true,onsubmit:submit},
 up?fld('an','Your name',h('input',{type:'text',id:'an',autocomplete:'name',maxlength:60})):null,
@@ -1026,8 +1050,95 @@ h('div',{class:'row'},h('button',{type:'button',class:'pri',onclick:add},'+ Add 
 h('div',{class:'row'},h('span',{class:'sub',style:'margin:0'},'Copy '+D[i]+' to:'),h('button',{type:'button',class:'lnk',onclick:()=>copyTo([0,1,2,3,4],'all weekdays')},'Weekdays'),h('button',{type:'button',class:'lnk',onclick:()=>copyTo([5,6],'the weekend')},'Weekend'),h('button',{type:'button',class:'lnk',onclick:()=>copyTo([0,1,2,3,4,5,6],'every day')},'Every day')),
 h('div',{id:'rms',class:'sub','aria-live':'polite'},RMSG),
 listsEl(other),
-h('div',{class:'row'},h('button',{type:'button',onclick:()=>{location.hash='week'}},'Done, show my week'),h('button',{type:'button',class:'lnk',onclick:reset},'Start again from the starter routine')))}
-function other(){if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={saved:vSaved,routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
+h('div',{class:'row'},h('button',{type:'button',onclick:()=>{location.hash='week'}},'Done, show my week'),h('button',{type:'button',class:'lnk',onclick:()=>{obClear();location.hash='setup'}},'Set up my week with questions'),h('button',{type:'button',class:'lnk',onclick:reset},'Start again from the starter routine')))}
+// ---------- Setting up a week: a welcome page, seven short questions, then the finished week ----------
+// New people see this once. Answers are kept in this browser until they finish, so a refresh doesn't lose them.
+const OBK='planitpro-setup';let OB=null,OBM='',OBD=0;
+const untouched=()=>!S.rset&&!S.setup&&!S.ob&&!Object.keys(S.hist).length&&!Object.keys(S.days).length&&!S.d.some(d=>d.some(x=>x.x))&&same(S.r,STARTER);
+// Signed-in people wait until their account has loaded, so nobody with a plan is asked to start again
+function obDue(){return untouched()&&(USER?LIVE:!flag(SIGNED))}
+function obClear(){OB=null;OBM='';try{localStorage.removeItem(OBK)}catch(e){}}
+const obSave=()=>{try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}};
+const mi=t=>{const[a,b]=t.split(':').map(Number);return a*60+b},mt=m=>{m=Math.max(0,Math.min(1439,m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// Each choice: name, icon, and for exercise and regular plans the days and time it starts with
+const OBX={e:[['Gym','gym',[0,3]],['Run','run',[2]],['Swim','swim',[5],'10:00'],['Walk','run',[6],'10:00'],['Cycle','bike',[5],'10:00'],['Yoga','yoga',[1]],['Home workout','home',[1,4]],['Football','sun',[6],'10:30']],
+g:[['See family','ppl',[6],'14:00'],['See friends','ppl',[5],'14:00'],['Church','church',[6],'10:00'],['Bible study','book',[2],'19:30'],['School run','ppl',[0,1,2,3,4],'08:15'],['Date night','ppl',[4],'19:30'],['Club or class','cal',[1],'19:00'],['Food shop','cart',[5],'11:00']],
+f:[['Reading','book'],['Music','note'],['Gaming','pad'],['TV or films','tv'],['Gardening','leaf'],['Art','pen'],['Learning','list'],['Rest','moon']]};
+const obNew=()=>({v:1,q:S.rset?1:0,a:{w:{k:'Work',d:[0,1,2,3,4],s:'08:30',f:'17:00',v:false,e:{}},s:{w:['','22:30'],o:['09:00','23:00']},m:{b:[true,''],l:[true,'12:30'],d:[true,'18:30'],c:[false,'16:00',6]},e:[],g:[],f:[],xe:[],xg:[],xf:[],h:{}}});
+function obGet(){if(!OB){try{const o=JSON.parse(localStorage.getItem(OBK)||'null');if(o&&o.v===1&&o.a)OB=o}catch(e){}if(!OB)OB=obNew()}return OB}
+const wDays=a=>a.w.k==='none'?[]:a.w.d,wHrs=(a,i)=>a.w.v&&a.w.e[i]||[a.w.s,a.w.f];
+const wWake=a=>a.s.w[0]||mt(Math.min(420,...wDays(a).map(i=>mi(wHrs(a,i)[0])-90))),bTime=a=>a.m.b[1]||mt(mi(wDays(a).length?wWake(a):a.s.o[0])+15);
+// Exercise starts half an hour after work, if that's a sensible time
+const exTime=a=>{const t=wDays(a).length?mi(a.w.f)+30:600;return t>=720&&t<=1200||t===600?mt(t):'18:00'};
+// Turns the answers into a week: r is the routine, and cat and hue are the colours that go with it
+function obBuild(a){const wd=wDays(a),cat={},hue={};let nf=0;const own=(n,c)=>{if(!hasOwn(S.cat,ckey(n)))cat[ckey(n)]=c};
+a.e.forEach(x=>{if(catOf(x.n)!=='fit')cat[ckey(x.n)]='fit';hue[ckey(x.n)]=a.h[x.n]||'green'});a.g.forEach(x=>{if(!catGuess(x.n)||x.n==='Bible study')own(x.n,'ppl')});a.f.forEach(n=>{if(!catGuess(n))own(n,'home')});
+const r=D.map((_,i)=>{const z=[],busy=[],wk=wd.includes(i),put=(t,n,len,p,v)=>{z.push(p?X(t,n,p,v):F(t,n));busy.push([mi(t),mi(t)+len])};
+const[wake,bed]=wk?[wWake(a),a.s.w[1]]:a.s.o,late=mi(bed)<300,end=late?1410:mi(bed)>mi(wake)?mi(bed):1439;
+put(wake,'Wake up',30);put(late?'23:30':bed,late?'Wind down, bed at '+bed:'Wind down and bed',30);
+if(wk){const[s0,f0]=wHrs(a,i);put(s0,a.w.k+' until '+f0,mi(f0)>mi(s0)?mi(f0)-mi(s0):1440-mi(s0))}
+const y=(i+6)%7;if(wd.includes(y)){const[s1,f1]=wHrs(a,y);if(mi(f1)<=mi(s1))busy.push([0,mi(f1)])}
+if(a.m.b[0]){const b=bTime(a);put(!a.m.b[1]||mi(b)<mi(wake)?mt(mi(wake)+15):b,'Breakfast',30)}
+if(a.m.l[0])put(a.m.l[1],'Lunch',45);if(a.m.d[0])put(a.m.d[1],'Dinner',60);if(a.m.c[0]&&a.m.c[2]===i)put(a.m.c[1],'Batch cooking',90);
+a.e.forEach(x=>{if(x.d.includes(i))put(x.t,x.n,75,'cardio',x.n)});a.g.forEach(x=>{if(x.d.includes(i))put(x.t,x.n,x.n==='School run'?30:90)});
+// Free time goes in gaps: an evening hour each day, and a daytime one on days off
+const gap=(l,to)=>l.find(t=>t+60<=to&&!busy.some(([p,q])=>t<q&&t+60>p)),steps=(p,q)=>{const o=[];for(let t=p;t<=q;t+=30)o.push(t);return o};
+if(a.f.length)[gap([1200,...steps(1050,1320)],end),wk?undefined:gap([810,...steps(mi(wake)+60,990)],1050)].forEach(t=>{if(t!==undefined)put(mt(t),'Free time',60,'free',a.f[nf++%a.f.length])});
+return z.map((x,j)=>[x,j]).sort((p,q)=>p[0].t.localeCompare(q[0].t)||p[1]-q[1]).map(x=>x[0])});return{r,cat,hue}}
+function obApply(){const a=OB.a,B=obBuild(a),r0=S.r,d0=S.d;if(S.rset)keepVer(S);
+S.r=B.r;S.d=B.r.map((day,i)=>day.map(s=>{const o=r0[i].findIndex(x=>x.n===s.n&&x.t===s.t);return{v:s.v||'',x:o>=0?d0[i][o].x:0}}));
+const top=(l,o)=>[...new Set([...l,...o])];S.pools.cardio=top(a.e.map(x=>x.n),S.pools.cardio||[]);S.pools.free=top(a.f,S.pools.free||[]);
+Object.assign(S.cat,B.cat);Object.entries(B.hue).forEach(([k,v])=>{if(v==='green')delete S.hue[k];else S.hue[k]=v});
+S.rset=S.ob=true;mark(1);save();obClear();WO=0;WALL=false;WDAY=ti();location.hash='week'}
+function vSetup(){const o=obGet(),a=o.a,N=7;
+const draw=id=>{obSave();other();const e=id&&$(id);if(e)e.focus({preventScroll:true})};
+const to=q=>{OBM='';if(q===5&&!a.e.length)q=q>o.q?6:4;o.q=q;if(q===8)OBD=ti();obSave();other();window.scrollTo(0,0);const e=$('obt');if(e)e.focus({preventScroll:true})};
+const tog=(l,v)=>{const i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1)};
+const time=(lab,v,set)=>h('input',{type:'time',value:v,'aria-label':lab,onchange:e=>{if(!e.target.value){e.target.value=v;return}v=e.target.value;set(v);obSave()}});
+const tbox=(t,lab,v,set)=>h('label',{class:'obt'},t,time(lab,v,set));
+const days=(id,l,lab,f)=>h('div',{class:'obd',role:'group','aria-label':lab},D.map((n,i)=>h('button',{type:'button',id:id+i,'aria-pressed':l.includes(i)?'true':'false','aria-label':n,onclick:()=>{tog(l,i);OBM='';if(f)f(i);draw(id+i)}},n[0])));
+const head=(t,s)=>[h('h1',{id:'obt',tabindex:'-1'},t),s?h('p',{class:'sub'},s):null];
+if(o.q===0)return h('div',{class:'ob'},...head('Your one stop shop for planning your week','Work, meals, exercise and free time. All in one place.'),
+h('div',{class:'obg'},[['work','Work'],['food','Meals'],['fit','Exercise'],['ppl','People'],['trip','Days out'],['home','Home']].map(([k,n])=>h('div',{class:'k-'+k},ic(CATI[k]),n))),
+h('ol',{class:'obc obs'},[['Tell us about your week','Seven quick questions.'],['See your plan','Each day is laid out for you.'],['Tick things off','Tap a square when it’s done.']].map(([b,t],i)=>h('li',{},h('i',{'aria-hidden':'true'},i+1),h('div',{},h('b',{},b),h('span',{},t))))),
+h('button',{type:'button',class:'pri big',onclick:()=>to(1)},'Set up my week'),h('p',{class:'ctr'},h('b',{},'Free to use. No card needed.'),h('br'),h('span',{class:'sub'},'You can change anything later.')),
+h('button',{type:'button',class:'lnk sil ctr',style:'align-self:center',onclick:()=>{S.ob=true;save();obClear();location.hash='week'}},'Skip for now'));
+// Tap the ones you do, and add your own
+const pick=(k,max,add)=>{const ls=a[k],nm=x=>x.n||x,has=n=>ls.some(x=>nm(x)===n),all=[...OBX[k],...a['x'+k].map(n=>[n,k==='e'?'gym':k==='g'?'cal':'list'])];
+const put=(n,d,t)=>{if(has(n)){ls.splice(ls.findIndex(x=>nm(x)===n),1);if(k==='e')delete a.h[n]}else{if(max&&ls.length>=max){OBM='You can pick up to '+max+'. Tap one to take it off first.';return}ls.push(k==='f'?n:{n,d:[...(d||[])],t:t||(k==='e'?exTime(a):'18:00')})}OBM=''};
+const inp=h('input',{type:'text',id:'obi',maxlength:40,placeholder:'Add your own','aria-label':'Add your own',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();mine()}}});
+const mine=()=>{const n=inp.value.trim();if(!n)return;const f=all.find(x=>ckey(x[0])===ckey(n));if(f){if(!has(f[0]))put(f[0],f[2],f[3])}else if(!max||ls.length<max){a['x'+k].push(n);put(n)}else put(n);draw('obi')};
+OWN=()=>{if(inp.value.trim()){mine();return true}return false};
+return[h('div',{class:'obg'},all.map(([n,i,d,t],j)=>h('button',{type:'button',id:'obp'+j,'aria-pressed':has(n)?'true':'false',onclick:()=>{put(n,d,t);draw('obp'+j)}},h('span',{},ic(i),has(n)?ic('check'):null),n))),h('div',{class:'oba'},inp,h('button',{type:'button',onclick:mine},'Add')),
+k==='f'?null:ls.map((x,j)=>h('div',{class:'obc'},h('div',{class:'obr'},h('b',{},x.n),time('Time for '+x.n,x.t,v=>{x.t=v})),days('obd'+j+'_',x.d,'Days for '+x.n)))]};
+const noDay=l=>{const x=l.find(y=>!y.d.length);return x?'Pick at least one day for '+x.n+', or tap it again to take it off.':''};
+let OWN=()=>false,body,chk=()=>'',skip=()=>{};const w=a.w,wd=wDays(a);
+if(o.q===1){skip=()=>{w.k='none'};chk=()=>w.k!=='none'&&!w.d.length?'Pick the days you work or study, or choose Neither.':'';const srt=[...w.d].sort();
+body=[head('When do you work or study?','Tap to change anything.'),h('div',{class:'obk',role:'group','aria-label':'Work or study'},[['Work','Work'],['Study','Study'],['Work and study','Both'],['none','Neither']].map(([k,n],i)=>h('button',{type:'button',id:'obk'+i,'aria-pressed':w.k===k?'true':'false',onclick:()=>{w.k=k;OBM='';draw('obk'+i)}},n))),
+w.k==='none'?h('p',{class:'sub'},'No problem. Press Next.'):[days('obw',w.d,'Days you work or study'),
+w.v?srt.map(i=>{const e=wHrs(a,i),set=(n,v)=>{const c=[...wHrs(a,i)];c[n]=v;w.e[i]=c};return h('div',{class:'obc'},h('b',{},D[i]),h('div',{class:'obr'},tbox('Start',D[i]+' start',e[0],v=>set(0,v)),tbox('Finish',D[i]+' finish',e[1],v=>set(1,v))))}):h('div',{class:'obc'},h('div',{class:'obr'},tbox('Start','Start time',w.s,v=>{w.s=v}),tbox('Finish','Finish time',w.f,v=>{w.f=v}))),
+h('label',{class:'obx'},h('input',{type:'checkbox',id:'obv',checked:w.v,onchange:e=>{w.v=e.target.checked;draw('obv')}}),'My hours change each day')]]}
+else if(o.q===2){const row=(t,v,set)=>h('div',{class:'obc'},h('b',{},t),h('div',{class:'obr'},tbox('Get up',t+', get up',v[0],x=>set(0,x)),tbox('Go to bed',t+', go to bed',v[1],x=>set(1,x))));
+body=[head('When do you get up and go to bed?','A rough time is fine. Tap a time to change it.'),wd.length?row(w.k==='Study'?'Study days':'Work days',[wWake(a),a.s.w[1]],(n,v)=>{a.s.w[n]=v}):null,wd.length<7?row(wd.length?'Days off':'Every day',a.s.o,(n,v)=>{a.s.o[n]=v}):null]}
+else if(o.q===3){const m=a.m;skip=()=>{['b','l','d','c'].forEach(k=>{m[k][0]=false})};
+const row=(k,n,t)=>h('div',{class:'obc'},h('div',{class:'obr'},h('label',{class:'obx'},h('input',{type:'checkbox',id:'obm'+k,checked:m[k][0],onchange:e=>{m[k][0]=e.target.checked;draw('obm'+k)}}),h('b',{},n)),m[k][0]?time(n+' time',t,v=>{m[k][1]=v}):null),
+k==='c'&&m.c[0]?h('div',{class:'obr'},h('label',{for:'obcd'},'Which day?'),h('select',{id:'obcd',onchange:e=>{m.c[2]=+e.target.value;obSave()}},D.map((d,i)=>h('option',{value:i,selected:m.c[2]===i},d)))):null);
+body=[head('Which meals shall we plan in?','Untick any you don’t want. Tap a time to change it.'),row('b','Breakfast',bTime(a)),row('l','Lunch',m.l[1]),row('d','Dinner',m.d[1]),row('c','Batch cooking',m.c[1])]}
+else if(o.q===4){skip=()=>{a.e=[];a.h={}};chk=()=>noDay(a.e);body=[head('How do you like to move?','Tap any you do. Then pick your days and time.'),pick('e')]}
+else if(o.q===5){skip=()=>{a.h={}};body=[head('What colour is each exercise?','This is how it looks on your week.'),a.e.map((x,j)=>h('div',{class:'obc',id:'obh'+j},h('b',{},x.n),hueRow(x.n,a.h[x.n]||'green',k=>{a.h[x.n]=k;draw();const e=document.querySelector('#obh'+j+' [aria-pressed=true]');if(e)e.focus({preventScroll:true})}))),
+h('div',{class:'obg','aria-hidden':'true'},a.e.map(x=>h('div',{class:'k-fit'+(a.h[x.n]&&a.h[x.n]!=='green'?' x-'+a.h[x.n]:'')},ic(icFor(x.n,'fit')),x.n)))]}
+else if(o.q===6){skip=()=>{a.g=[]};chk=()=>noDay(a.g);body=[head('What happens every week?','Family, church, clubs, anything regular.'),pick('g')]}
+else if(o.q===7){skip=()=>{a.f=[]};body=[head('What do you want more time for?','Pick up to three. We’ll find gaps for them.'),pick('f',3)]}
+else{const B=obBuild(a),cf=(t,p)=>hasOwn(B.cat,ckey(t))?B.cat[ckey(t)]:catOf(t,p);
+return h('div',{class:'ob'},...head('Your week is ready','Tap a day to check it. You can change anything later.'),
+h('div',{class:'dtabs',role:'group','aria-label':'Day to show',style:'margin:0'},D.map((n,i)=>h('button',{type:'button',id:'obz'+i,'aria-label':n,'aria-pressed':i===OBD?'true':'false',onclick:()=>{OBD=i;draw('obz'+i)}},n.slice(0,3)))),h('h2',{},D[OBD]),
+dayParts(B.r[OBD],j=>{const s=B.r[OBD][j],act=actOf(s,s.v),c=cf(act,s.p);return h('div',{class:'tl ro'+(c?' k-'+c:'')+hcls(act,c,B.hue),'data-n':act},h('div',{class:'tb'},tileIn(s,act,c,0)))}),
+S.rset?h('p',{class:'sub'},'This replaces your week now. Your old week is kept under Saved weeks.'):h('p',{class:'sub ctr'},PAY()?['Want help planning? ',h('a',{href:'#pricing',style:'color:var(--ac)'},'Plus can do it for you.')]:'Coming soon: Plus, which can plan your week for you.'),
+h('div',{class:'obn'},h('button',{type:'button',onclick:()=>to(7)},'Back'),h('button',{type:'button',class:'pri',onclick:obApply},S.rset?'Use this week':'Start my week')))}
+const q=o.q;return h('div',{class:'ob'},h('div',{class:'obp','aria-hidden':'true'},Array.from({length:N},(_,i)=>h('i',{class:i<q?'on':null}))),
+h('div',{class:'obh'},h('span',{},'Question '+q+' of '+N),h('button',{type:'button','aria-label':'Skip this question',onclick:()=>{skip();to(o.q+1)}},'Skip')),body,
+h('div',{class:'obn'},h('p',{class:'obe',role:'alert'},OBM),h('button',{type:'button',onclick:()=>{if(o.q===1&&S.rset){obClear();location.hash='routine'}else to(o.q-1)}},o.q===1&&S.rset?'Cancel':'Back'),h('button',{type:'button',class:'pri',onclick:()=>{if(OWN())return;OBM=chk();if(OBM)draw();else to(o.q+1)}},o.q===7?'See my week':'Next')))}
+function other(){if(cur==='setup'){$('v-other').replaceChildren(vSetup());return}if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={saved:vSaved,routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
 const dstr=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
@@ -1079,7 +1190,7 @@ const wkDates=off=>{const n=new Date();return[0,1,2,3,4,5,6].map(i=>new Date(n.g
 function openItem(it){const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);if(!e)return;keepK(it.k);KD[it.k].set(cp(e.d));save();location.hash=it.k}
 // Past weeks show the routine as it was then (hs.r); weeks saved before routines were editable fall back to today's
 function slotRO(i,j,hs){const s=((hs&&hs.r)||S.r)[i][j],v=hs?(hs.v[i]||[])[j]:WO===1?nxVal(i,j):S.d[i][j].v,x=hs?((hs.x[i]||[])[j]||0):0,act=actOf(s,v),ca=catOf(act,s.p);
-return h('div',{class:'tl ro'+kcls(ca)+(x?' dn':''),'data-n':act},h('div',{class:'tb'},tileIn(s,act,ca,x),hs?h('span',{class:'vh'},x?'Done':'Not ticked'):null))}
+return h('div',{class:'tl ro'+kcls(ca)+hcls(act,ca)+(x?' dn':''),'data-n':act},h('div',{class:'tb'},tileIn(s,act,ca,x),hs?h('span',{class:'vh'},x?'Done':'Not ticked'):null))}
 function sumOther(){const W=wkDates(WO),hs=WO<0?S.hist[tkey(W[0])]:null,f=(d,o)=>d.toLocaleDateString('en-GB',o),rng=f(W[0],{day:'numeric',month:'long'})+' to '+f(W[6],{day:'numeric',month:'long',year:'numeric'});
 let x='';if(hs){let t=0,dn=0;hs.x.forEach(r=>r.forEach(v=>{t++;dn+=v?1:0}));x=dn+' of '+t+' tasks done'}
 return h('div',{class:'sumi'},h('div',{},h('b',{},WO<0?'Past week':'Next week'),' · '+rng),h('div',{},WO>0?'Next week uses your current plan. Ticks start on Monday.':hs?x:'No tick history was saved for this week.'),h('button',{type:'button',class:'lnk',onclick:()=>{RW=WO;location.hash='reflect'}},'Reflect on this week'))}
@@ -1089,7 +1200,7 @@ function wm(){$('wm').replaceChildren(...[-1,0,1].map(v=>h('button',{type:'butto
 function dayExtras(k){const di=dIdx(new Date(k+'T12:00')),mf=WO>=0?mealFor(di):null,shown=mf&&S.r[di].some((s,j)=>MEALSLOT.test(s.n)||MEALSLOT.test((S.d[di][j]||{}).v||''));
 return h('div',{},mf&&!shown?h('a',{href:'#meals',class:'dml'+kcls('food')},'🍽 Dinner: '+mf.dinner):null,dayExtras0(k))}
 function dayExtras0(k){const y=rd(k),ev=[...(y.ev||[])].sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99')),its=y.items||[],nt=S.notes[k],any=ev.length||its.length||nt;
-return h('div',{class:'dx'},ev.map(e=>h('div',{class:'dxi'+kcls(catOf(e.n))},h('span',{class:'t'},e.t||'Event'),h('span',{},e.n))),
+return h('div',{class:'dx'},ev.map(e=>h('div',{class:'dxi'+kcls(catOf(e.n))+hcls(e.n,catOf(e.n))},h('span',{class:'t'},e.t||'Event'),h('span',{},e.n))),
 its.map(it=>{const e=(S.saved[it.k]||[]).find(x=>x.id===it.id);return h('button',{type:'button',class:'lnk'+kcls(it.k==='workout'?'fit':'food'),disabled:!e,title:e?'Open':'No longer saved',onclick:()=>openItem(it)},e?e.t:it.t+' (no longer saved)')}),
 nt?h('div',{class:'dxn'},nt):null,
 h('button',{type:'button',class:'lnk',onclick:()=>{selD=k;yr=+k.slice(0,4);location.hash='year';setTimeout(()=>{const p=$('dp');if(p)p.focus()},80)}},any?'Edit this day':'Add to this day'))}
