@@ -5,7 +5,7 @@ const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
-const { getMessaging } = require('firebase-admin/messaging');
+const push = require('web-push');
 const Stripe = require('stripe');
 const { Anthropic } = require('@anthropic-ai/sdk');
 const billing = require('./billing');
@@ -61,7 +61,7 @@ exports.planWorkout = withAI(workouts.planWorkout, 30000);
 exports.notify = onCall({ ...base, cors }, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   try {
-    return await notify.notify({ db: getFirestore(), messaging: getMessaging(), log: logger.warn }, { uid: req.auth.uid, data: req.data });
+    return await notify.notify({ db: getFirestore(), push, log: logger.warn }, { uid: req.auth.uid, data: req.data });
   } catch (e) {
     if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
     logger.error('Notification request failed', { code: e.code, reason: String(e.message).slice(0, 300) });
