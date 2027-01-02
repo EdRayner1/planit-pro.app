@@ -356,6 +356,8 @@ p.syn{margin:0 0 10px;font-size:13px;color:var(--mu)}
 #ld{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-weight:600;font-size:17px}.ldr{display:flex;flex-direction:column;gap:8px;flex-basis:100%}
 /* Adding Planit Pro to a home screen */
 .hsh{display:flex;gap:14px;align-items:center}.hsi{width:60px;height:60px;border-radius:14px;box-shadow:var(--s1);flex:none}.md ol.hso{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px}.hso .sv{width:20px;height:20px;vertical-align:-4px}#mn #hsb{text-align:left;background:none;box-shadow:none;padding:10px 12px;border-radius:8px;font-weight:400}#mn #hsb:hover{background:var(--tt)}
+/* Notifications */
+.ntf{max-width:520px;display:flex;flex-direction:column;gap:14px;margin-top:14px;background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:20px}.ntf h2{font-size:18px;margin:0}.ntf p{margin:0}.ntf .pri{min-height:48px;font-weight:600}.ntf .acts{display:flex;flex-wrap:wrap;gap:10px}.ntf .err{color:var(--ci);font-weight:600}.ntf .err:empty,.ntf .okm:empty{display:none}.ntf .okm{background:var(--tt);color:var(--ti);border-radius:10px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -507,9 +509,9 @@ const SIGNED='planitpro-signedin';
 let LAND=false,NEXT='week';
 async function fbInit(){try{const{au,auth}=await FB();au.onAuthStateChanged(auth,u=>{const was=USER;USER=u;flag(SIGNED,!!u);if(!was||!u||was.uid!==u.uid)LDX=false;acct();ldUpd();if(!u||!was||was.uid!==u.uid)watchPlan(u);if(!u){if(SUN)SUN();SUN=null;LIVE=false;LATE=null;setSync('')}if(u&&(!was||was.uid!==u.uid)){LIVE=false;cloudLoad(u)}
 if(LAND){LAND=false;if(u&&cur==='signin'){location.hash=NEXT;return}}
-if(cur==='signin'||cur==='pricing'&&PAY())other()})}catch(e){LDX=true;ldUpd()}}
+if(cur==='signin'||cur==='notify'||cur==='pricing'&&PAY())other();if(u)ntKeep(u)})}catch(e){LDX=true;ldUpd()}}
 async function signOut(){if(sT||PUSH||SYNC===SYNC_ERR)await cloudPush();if(SYNC===SYNC_ERR&&!confirm('Some changes haven’t synced to your account yet. If you sign out now, they’ll be lost from this device. Sign out anyway?'))return;
-try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
+await ntForget();try{const{au,auth}=await FB();await au.signOut(auth)}catch(e){alert('Couldn’t sign out. Try again.');return}
 S=fresh();BASE=null;BUID='';LATE=null;VID='';VSIG=weekSig(S);try{localStorage.removeItem(K);localStorage.removeItem(KB)}catch(e){}flag(SIGNED,false);obClear();try{localStorage.removeItem('planitpro-guest')}catch(e){}NEXT='week';roll();AM='in';if(location.hash==='#signin')go();else location.hash='signin'}
 function cnt(){const c={};S.r.forEach((d,i)=>d.forEach((s,j)=>{if(s.p==='evening'){const v=S.d[i][j].v;c[v]=(c[v]||0)+1}}));return c}
 function pick(i,j){const s=S.r[i][j],cur=S.d[i][j].v,c=cnt();let o=(S.pools[s.p]||[]).filter(x=>x!==cur);const ok=o.filter(x=>s.p!=='evening'||EX.includes(x)||(c[x]||0)<S.cap);if(ok.length)o=ok;if(!o.length)return;
@@ -987,21 +989,60 @@ const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}},md);document
 // A small card on phones and tablets, once their week and streak are set up. "Not now" hides it for good on that device
 function hsCard(){if(WO!==0||isApp()||lsGet(HSK)||!S.rset||!S.setup||!S.sinfo||!(INST||isIOS())||!matchMedia('(pointer:coarse)').matches)return null;
 return h('div',{class:'nudge',role:'region','aria-label':'Add to your home screen'},h('div',{},h('b',{},'Open your week with one tap'),h('span',{},'Add Planit Pro to your home screen.')),h('div',{class:'ctl'},h('button',{type:'button',class:'lnk pri',onclick:hsAdd},INST?'Add it':'Show me how'),h('button',{type:'button',class:'lnk',onclick:()=>{lsSet(HSK,'1');render()}},'Not now')))}
-const V=[['week','My week'],['routine','My routine'],['saved','Saved weeks'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['pricing','Plans and pricing'],['signin','Sign in']];
+const V=[['week','My week'],['routine','My routine'],['saved','Saved weeks'],['year','Year calendar'],['stats','My year in stats'],['reflect','Weekly reflection'],['workout','Workout builder'],['meals','Meal plan'],['shopping','Shopping list'],['notify','Notifications'],['pricing','Plans and pricing'],['signin','Sign in']];
 const MCAT={workout:'fit',meals:'food',shopping:'food'};
 let OPK=false,sv=false,cur='week',yr=new Date().getFullYear(),selD=null,PD='';
 const mexp=v=>['mb','bm'].forEach(i=>{const e=$(i);if(e)e.setAttribute('aria-expanded',v?'true':'false')});
 const shut=()=>{$('mn').hidden=true;mexp(false)};
-const menu=()=>{const o=$('mn').hidden;$('mn').hidden=!o;mexp(o)};
+const menu=()=>{const o=$('mn').hidden;if(o)mnFill();$('mn').hidden=!o;mexp(o)};
 // Phones get a bar along the bottom instead of the buttons at the top
 function bar(){$('bn').replaceChildren(...[['week','My week','home'],['year','Calendar','cal'],['stats','Stats','chart']].map(([k,n,i])=>h('a',{href:'#'+k,'aria-current':cur===k?'page':null,onclick:shut},ic(i),n)),h('button',{type:'button',id:'bm','aria-expanded':'false','aria-controls':'mn',onclick:menu},ic('menu'),'Menu'))}
 $('mb').onclick=menu;
 // Pressing anywhere else, or Escape, closes the menu
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mb,#bm'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mn').hidden){shut();($('mb').offsetWidth?$('mb'):$('bm')).focus()}});
-function go(){const k0=location.hash.slice(1);cur=k0==='setup'||V.some(v=>v[0]===k0)?k0:'week';if(cur==='week'&&obDue()){try{history.replaceState(null,'','#setup')}catch(e){}cur='setup'}shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';$('mn').replaceChildren(...V.map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),isApp()?'':h('button',{type:'button',id:'hsb',onclick:()=>{shut();hsAdd()}},isIOS()||/Android/.test(navigator.userAgent)?'Add to home screen':'Install the app'),TG);bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}ldUpd()}
+const mnFill=()=>{$('mn').replaceChildren(...V.filter(v=>v[0]!=='notify'||S.nt).map(([k,n])=>h('a',{href:'#'+k,class:MCAT[k]?'k-'+MCAT[k]:null,'aria-current':k===cur?'page':null,onclick:shut},k==='signin'&&USER?'Account':n)),h('a',{href:'#week',onclick:e=>{shut();if(cur==='week'){e.preventDefault();WO=0;openPk()}else OPK=true}},'Streak tasks'),isApp()?'':h('button',{type:'button',id:'hsb',onclick:()=>{shut();hsAdd()}},isIOS()||/Android/.test(navigator.userAgent)?'Add to home screen':'Install the app'),TG)};
+function go(){const k0=location.hash.slice(1);cur=k0==='setup'||V.some(v=>v[0]===k0&&(k0!=='notify'||S.nt))?k0:'week';if(cur==='week'&&obDue()){try{history.replaceState(null,'','#setup')}catch(e){}cur='setup'}shut();sv=false;if(!['workout','meals','shopping'].includes(cur))PD='';mnFill();bar();navUpd();$('v-week').hidden=cur!=='week';$('v-other').hidden=cur==='week';if(cur!=='week')other();else{render();if(OPK){OPK=false;WO=0;render();openPk()}}ldUpd()}
 addEventListener('hashchange',go);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&&!document.querySelector('.ov'))closeDay()});
+// ---------- Notifications ----------
+// The server (functions/notify.js) remembers which devices an account wants notifications on. sw.js shows them.
+// Being tried out: only accounts that have opened /?notifytest=1 see the page (S.nt, which syncs to their other devices)
+function ntQuery(){const q=new URLSearchParams(location.search).get('notifytest');if(q===null)return;S.nt=q==='1';save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+// On this device: "<account> <device id>" once it's switched on
+const NTK='planitpro-notify',ntOk=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const ntMine=()=>{const[u,id]=(lsGet(NTK)||'').split(' ');return USER&&u===USER.uid&&id&&ntOk()&&Notification.permission==='granted'?id:''};
+const ntClear=()=>{try{localStorage.removeItem(NTK)}catch(e){}};
+let NT={busy:'',ok:'',err:''},NTU=null;
+const ntShow=o=>{NT={busy:'',ok:'',err:'',...o};if(cur==='notify')other()};
+const ntLib=async()=>{const{app}=await FB(),m=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-messaging.js');return{m,mg:m.getMessaging(app)}};
+// Asks Firebase for this device's id, then tells the server whose device it is. Firebase can change the id later, and calls this again when it does
+async function ntJoin(u){await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});const reg=await navigator.serviceWorker.ready,{m,mg}=await ntLib();let sent=null;
+const tell=id=>{if(USER!==u)return;if(lsGet(NTK)===u.uid+' '+id)return;sent=askServer({action:'on',id},'notify').then(()=>{if(USER===u)lsSet(NTK,u.uid+' '+id)});sent.catch(()=>{})};
+if(NTU)NTU();NTU=m.onRegistered(mg,tell);await m.register(mg,{serviceWorkerRegistration:reg});if(sent)await sent}
+async function ntOn(){if(NT.busy)return;const u=USER;let p;
+// iPhones only show the question if it's asked straight after the press, so this comes first
+try{p=await Notification.requestPermission()}catch(e){p='default'}
+if(p!=='granted')return ntShow(p==='denied'?{}:{err:'Notifications weren’t allowed. Press the button to try again.'});
+ntShow({busy:'Turning on…'});try{await ntJoin(u);ntShow({ok:'Done. Now send yourself a test.'})}catch(e){console.warn('Notifications',e);ntShow({err:'Couldn’t turn them on just now. Check your connection and try again.'})}}
+async function ntTest(){const id=ntMine();if(!id||NT.busy)return;ntShow({busy:'Sending…'});try{await askServer({action:'test',id},'notify');ntShow({ok:'Sent. It should arrive in a few seconds.'})}
+catch(e){const c=e&&e.code||'';if(/not-found/.test(c)){ntClear();/* start afresh next time */try{const{m,mg}=await ntLib();await m.unregister(mg)}catch(x){}}ntShow({err:/not-found|resource-exhausted/.test(c)?e.message:'Couldn’t send it just now. Check your connection and try again.'})}}
+// Tells the server first, so nothing more is sent even if Firebase can't be reached
+async function ntLeave(id){if(NTU){NTU();NTU=null}await askServer({action:'off',id},'notify');ntClear();try{const{m,mg}=await ntLib();await m.unregister(mg)}catch(e){}}
+async function ntOff(){const id=ntMine();if(!id||NT.busy)return;ntShow({busy:'Turning off…'});try{await ntLeave(id);ntShow({ok:'Notifications are off on this device.'})}catch(e){ntShow({err:'Couldn’t turn them off just now. Check your connection and try again.'})}}
+// Signing out stops this account's notifications on this device. It never holds up signing out for more than a few seconds
+async function ntForget(){NT={busy:'',ok:'',err:''};const id=ntMine();if(!id)return;try{await Promise.race([ntLeave(id),new Promise(r=>setTimeout(r,4000))])}catch(e){}ntClear()}
+// Each time the app opens: check the device is still registered, and never use one left behind by another account
+async function ntKeep(u){const v=lsGet(NTK);if(!v||!ntOk())return;try{if(v.split(' ')[0]!==u.uid){ntClear();const{m,mg}=await ntLib();await m.unregister(mg)}else if(Notification.permission==='granted')await ntJoin(u)}catch(e){}}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const k=e.data&&e.data.planitGo;if(k&&V.some(v=>v[0]===k)&&!busyNow())location.hash=k});
+function vNotify(){const card=(t,...k)=>h('div',{class:'ntf'},h('h2',{tabindex:'-1'},t),k),p=t=>h('p',{},t),ios=isIOS();
+if(ios&&!isApp())return card('Add Planit Pro to your home screen first',p('iPhones and iPads only allow notifications from apps on the home screen.'),h('button',{type:'button',class:'pri',onclick:hsPop},'Show me how'));
+if(!ntOk())return card('This browser can’t show notifications',p(ios?'Update your iPhone or iPad to the latest software, then try again.':'Try Chrome, Edge or Safari.'));
+if(!USER)return flag(SIGNED)?card('Checking your account…'):card('Sign in first',p('Notifications come from your account, so they work even when Planit Pro is closed.'),h('button',{type:'button',class:'pri',onclick:()=>{NEXT='notify';location.hash='signin'}},'Sign in'));
+if(Notification.permission==='denied')return card('Notifications are blocked',p(ios?'To allow them, open Settings, press Notifications, then Planit Pro, and switch on Allow Notifications.':'To allow them, press the icon beside the web address, or open your device’s settings, and allow notifications for Planit Pro.'),h('button',{type:'button',onclick:()=>ntShow({})},'Check again'));
+const on=!!ntMine(),b=NT.busy,msg=[h('p',{class:'okm',role:'status'},NT.ok),h('p',{class:'err',role:'alert'},NT.err)];
+return on?card('Notifications are on',p('This device is ready. Send a test to see one arrive.'),h('div',{class:'acts'},h('button',{type:'button',class:'pri',disabled:!!b,onclick:ntTest},b==='Sending…'?b:'Send me a test'),h('button',{type:'button',disabled:!!b,onclick:ntOff},b==='Turning off…'?b:'Turn off on this device')),msg)
+:card('Get notifications on this device',p('Your device will ask if that’s OK. Press Allow. You can turn them off here at any time.'),h('button',{type:'button',class:'pri',disabled:!!b,onclick:ntOn},b||'Turn on notifications'),msg)}
 // ---------- sign in ----------
 let AM='in';
 const BADPW='That email and password don’t match. If you signed up with Google, press Continue with Google instead.',GCLOSED='Google sign-in was closed before it finished.';
@@ -1181,7 +1222,7 @@ h('div',{class:'obn'},h('button',{type:'button',onclick:()=>to(7)},'Back'),h('bu
 const q=o.q;return h('div',{class:'ob'},h('div',{class:'obp','aria-hidden':'true'},Array.from({length:N},(_,i)=>h('i',{class:i<q?'on':null}))),
 h('div',{class:'obh'},h('span',{},'Question '+q+' of '+N),h('button',{type:'button','aria-label':'Skip this question',onclick:()=>{skip();to(o.q+1)}},'Skip')),body,
 h('div',{class:'obn'},h('p',{class:'obe',role:'alert'},OBM),h('button',{type:'button',onclick:()=>{if(o.q===1&&S.rset){obClear();location.hash='routine'}else to(o.q-1)}},o.q===1&&S.rset?'Cancel':'Back'),h('button',{type:'button',class:'pri',onclick:()=>{if(OWN())return;OBM=chk();if(OBM)draw();else to(o.q+1)}},o.q===7?'See my week':'Next')))}
-function other(){if(cur==='setup'){$('v-other').replaceChildren(vSetup());return}if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={saved:vSaved,routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
+function other(){if(cur==='setup'){$('v-other').replaceChildren(vSetup());return}if(cur==='signin'){$('v-other').replaceChildren(vSignin());return}const f={saved:vSaved,routine:vRoutine,year:vYear,stats:vStats,reflect:vRefl,workout:vWork,meals:vMeals,shopping:vShop,pricing:vPrice,notify:vNotify}[cur];$('v-other').replaceChildren(h('h1',{},V.find(v=>v[0]===cur)[1]),f())}
 const dk=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const cp=x=>JSON.parse(JSON.stringify(x));
 const dstr=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
@@ -1549,7 +1590,7 @@ function init(){plusQuery();
 try{const r=localStorage.getItem(K);if(r)S=merge(JSON.parse(r));const b=JSON.parse(localStorage.getItem(KB)||'null');if(r&&b&&b.u&&b.p){BASE=b.p;BUID=b.u}}catch(e){}
 if(S.rset)keepVer(S);VSIG=weekSig(S);
 if(!flag(SIGNED)){const want=location.hash.slice(1);if(V.some(v=>v[0]===want)&&want!=='signin')NEXT=want;history.replaceState(null,'','#signin');LAND=true}
-roll();render();go();fbInit()}
+ntQuery();roll();render();go();fbInit()}
 let lastD=tkey(new Date());
 function tick(){syncTick();const t=tkey(new Date());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#stk,#today')&&ae.tagName==='INPUT')return;if(t!==lastD){lastD=t;if(!WALL)WDAY=ti();roll();render();if(cur!=='week')other()}else renderStk()}
 init();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});

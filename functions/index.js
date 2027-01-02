@@ -1,16 +1,18 @@
-// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, and planning weeks, meals and workouts with AI.
+// Planit Pro's server code: Stripe checkout, "Manage subscription", listening for Stripe, planning weeks, meals and workouts with AI, and notifications.
 // The Stripe and Claude keys live in Firebase's secret store. Never put them in this file.
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const Stripe = require('stripe');
 const { Anthropic } = require('@anthropic-ai/sdk');
 const billing = require('./billing');
 const planner = require('./planner');
 const meals = require('./meals');
 const workouts = require('./workouts');
+const notify = require('./notify');
 
 initializeApp();
 const STRIPE_KEY = defineSecret('STRIPE_KEY');
@@ -55,6 +57,17 @@ const withAI = (fn, wait) => onCall({ ...base, cors, secrets: [ANTHROPIC_KEY], t
 exports.planWeek = withAI(planner.planWeek, 25000);
 exports.planMeals = withAI(meals.planMeals, 45000);
 exports.planWorkout = withAI(workouts.planWorkout, 30000);
+
+exports.notify = onCall({ ...base, cors }, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  try {
+    return await notify.notify({ db: getFirestore(), messaging: getMessaging() }, { uid: req.auth.uid, data: req.data });
+  } catch (e) {
+    if (e instanceof billing.BillingError) throw new HttpsError(e.code, e.message);
+    logger.error('Notification request failed', { code: e.code, reason: String(e.message).slice(0, 300) });
+    throw new HttpsError('internal', 'Something went wrong. Please try again in a minute.');
+  }
+});
 
 exports.stripeWebhook = onRequest({ ...base, secrets: [STRIPE_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
