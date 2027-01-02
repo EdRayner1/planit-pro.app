@@ -1009,6 +1009,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur==='year'&&selD&
 // The server (functions/notify.js) remembers which devices an account wants notifications on. sw.js shows them.
 // Being tried out: only accounts that have opened /?notifytest=1 see the page (S.nt, which syncs to their other devices)
 function ntQuery(){const q=new URLSearchParams(location.search).get('notifytest');if(q===null)return;S.nt=q==='1';save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+// Planit Pro's own Web Push key, from Firebase > Project settings > Cloud Messaging. This is the public half, so it belongs here
+const VKEY='BLIPwSHSvxjRtV866SRPfH6tUDTp_mI63ZOgVo64n9rcxLZy7SZdN1qE0uFK9bGKHp9xcOYQBePbMqrOJ726MY8';
 // On this device: "<account> <device id>" once it's switched on
 const NTK='planitpro-notify',ntOk=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const ntMine=()=>{const[u,id]=(lsGet(NTK)||'').split(' ');return USER&&u===USER.uid&&id&&ntOk()&&Notification.permission==='granted'?id:''};
@@ -1017,14 +1019,17 @@ let NT={busy:'',ok:'',err:''},NTU=null;
 const ntShow=o=>{NT={busy:'',ok:'',err:'',...o};if(cur==='notify')other()};
 const ntLib=async()=>{const{app}=await FB(),m=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-messaging.js');return{m,mg:m.getMessaging(app)}};
 // Asks Firebase for this device's id, then tells the server whose device it is. Firebase can change the id later, and calls this again when it does
-async function ntJoin(u){await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});const reg=await navigator.serviceWorker.ready,{m,mg}=await ntLib();let sent=null;
+// A device signed up with a different key can't be reached, so that sign-up is dropped first. "fresh" always drops it
+async function ntDrop(reg,fresh){const old=await reg.pushManager.getSubscription(),k=old&&old.options&&old.options.applicationServerKey;if(!fresh&&(!k||btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')===VKEY))return;
+try{const{m,mg}=await ntLib();await m.unregister(mg)}catch(e){}if(old)await old.unsubscribe()}
+async function ntJoin(u,fresh){await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});const reg=await navigator.serviceWorker.ready,{m,mg}=await ntLib();await ntDrop(reg,fresh);let sent=null;
 const tell=id=>{if(USER!==u)return;if(lsGet(NTK)===u.uid+' '+id)return;sent=askServer({action:'on',id},'notify').then(()=>{if(USER===u)lsSet(NTK,u.uid+' '+id)});sent.catch(()=>{})};
-if(NTU)NTU();NTU=m.onRegistered(mg,tell);await m.register(mg,{serviceWorkerRegistration:reg});if(sent)await sent}
+if(NTU)NTU();NTU=m.onRegistered(mg,tell);await m.register(mg,{vapidKey:VKEY,serviceWorkerRegistration:reg});if(sent)await sent}
 async function ntOn(){if(NT.busy)return;const u=USER;let p;
 // iPhones only show the question if it's asked straight after the press, so this comes first
 try{p=await Notification.requestPermission()}catch(e){p='default'}
 if(p!=='granted')return ntShow(p==='denied'?{}:{err:'Notifications weren’t allowed. Press the button to try again.'});
-ntShow({busy:'Turning on…'});try{await ntJoin(u);ntShow({ok:'Done. Now send yourself a test.'})}catch(e){console.warn('Notifications',e);ntShow({err:'Couldn’t turn them on just now. Check your connection and try again.'})}}
+ntShow({busy:'Turning on…'});try{await ntJoin(u,true);ntShow({ok:'Done. Now send yourself a test.'})}catch(e){console.warn('Notifications',e);ntShow({err:'Couldn’t turn them on just now. Check your connection and try again.'})}}
 async function ntTest(){const id=ntMine();if(!id||NT.busy)return;ntShow({busy:'Sending…'});try{await askServer({action:'test',id},'notify');ntShow({ok:'Sent. It should arrive in a few seconds.'})}
 catch(e){const c=e&&e.code||'';if(/not-found/.test(c)){ntClear();/* start afresh next time */try{const{m,mg}=await ntLib();await m.unregister(mg)}catch(x){}}ntShow({err:/not-found|resource-exhausted/.test(c)?e.message:'Couldn’t send it just now. Check your connection and try again.'})}}
 // Tells the server first, so nothing more is sent even if Firebase can't be reached

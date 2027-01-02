@@ -25,7 +25,7 @@ async function turnOff(db, uid, id) {
   return { on: false };
 }
 
-async function sendTest({ db, messaging }, uid, id, now) {
+async function sendTest({ db, messaging, log = () => {} }, uid, id, now) {
   const ref = db.collection('devices').doc(id), day = new Date(now).toISOString().slice(0, 10);
   await db.runTransaction(async tx => {
     const d = (await tx.get(ref)).data();
@@ -37,6 +37,8 @@ async function sendTest({ db, messaging }, uid, id, now) {
   try {
     await messaging.send(message(id, { title: 'It works!', body: 'Notifications are on for this device.', go: 'notify', tag: 'test' }));
   } catch (e) {
+    // Google's exact reason, without saying whose device it was
+    log('Test notification failed', { code: e.code, reason: String(e.message).slice(0, 300), answer: JSON.stringify((e.httpResponse && e.httpResponse.data) || '').slice(0, 800) });
     if (!GONE.includes(e.code)) throw e;
     // The person removed the app or blocked notifications, so this device can't be reached any more
     await ref.delete();
